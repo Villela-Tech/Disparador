@@ -1,11 +1,11 @@
-const PRIME_ACCENT_COLOR = "#000000"
-const LIGHT_ACCENT_COLOR = "#333333"
-const LIGHT_GREY_COLOR = "#d3d3d3";
+const PRIME_ACCENT_COLOR = "#0b4f8a"
+const LIGHT_ACCENT_COLOR = "#0b4f8a"
+const LIGHT_GREY_COLOR = "#e2e8f0";
 
 var how_to_use1 = chrome.runtime.getURL("logo/ProSender-GIF-1.gif");
 var how_to_use2 = chrome.runtime.getURL("logo/ProSender-GIF-2.gif");
 var how_to_use3 = chrome.runtime.getURL("logo/ProSender-GIF-3.gif");
-var logo_img = chrome.runtime.getURL("logo/logo-img.png");
+var logo_img = chrome.runtime.getURL("logo/villela-tech.png");
 
 let HOW_TO_USE = [
     {
@@ -54,8 +54,7 @@ function howToUsePopup() {
                     <p>How to use</p>
                 </div>
                 <div class="how_to_use_logo">
-                    <img class="how_to_use_logo_img" src="${logo_img}"/>
-                    <div class="how_to_use_logo_name">Sender</div>
+                    <img class="how_to_use_logo_img" src="${logo_img}" alt="Villela Tech"/>
                 </div>
             </div>
             <div class="how_to_use_body">

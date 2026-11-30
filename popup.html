@@ -122,10 +122,7 @@
             <div style="display: flex; justify-content: center;">
                 <div id="select_functionality_container" class="CtaPopupHeader header-tab functionality-tab active">
                     <div id="select_functionality" class="header-tab-content functionality-tab-content">
-                        <!-- Logo da extensão -->
-                        <img src="logo/logo-img.png" style="width: 36px;" class="headerImg" />
-                        <!-- Nome da extensão -->
-                        <div style="padding: 8px;" id="ps-logo-right" class="headerLogoText">Sender</div>
+                        <img src="logo/villela-tech.png" class="header-brand" alt="Villela Tech" />
                     </div>
                 </div>
             </div>
@@ -135,9 +132,9 @@
                 <div id="select_warmup_container" class="CtaPopupHeader header-tab warmup-tab">
                     <div id="select_warmup_features" class="header-tab-content warmup-tab-content">
                         <!-- Texto para aquecimento de número -->
-                        <div id="warmup_text" style="color: #666666 !important; font-size: 14px; font-weight: bold; text-align: center;">
+                        <div id="warmup_text" class="tab-label">
                             <div>🔥 Aquecimento</div>
-                            <div style="font-size: 10px; color: #4CAF50; margin-top: 1px;">Nova Funcionalidade</div>
+                            <div class="tab-label-sub tab-label-sub-accent">Nova Funcionalidade</div>
                         </div>
                     </div>
                 </div>
@@ -148,9 +145,9 @@
                 <div id="select_premium_container" class="CtaPopupHeader header-tab premium-tab">
                     <div id="select_premium_features" class="header-tab-content premium-tab-content">
                         <!-- Texto dinâmico para usuários premium/gratuitos -->
-                        <div id="add_business_text" style="color: #666666 !important; font-size: 14px; font-weight: bold; text-align: center;">
+                        <div id="add_business_text" class="tab-label">
                             <div>⭐ Features</div>
-                            <div style="font-size: 10px; color: #666666; margin-top: 1px;">Premium</div>
+                            <div class="tab-label-sub">Premium</div>
                         </div>
                     </div>
                 </div>
@@ -164,9 +161,9 @@
         <!-- SEÇÃO DE AQUECIMENTO DE NÚMEROS -->
         <!-- ======================================== -->
         <div class="premium_features_parent_div">
-            <div id="show_warmup_features" style="background: #000;display: none;width: 100%;">
+            <div id="show_warmup_features" style="display: none;width: 100%;">
                 <div class="premium_features_divider">
-                    <p style="z-index: 1000; color: #fff; margin: 0px; margin-left: 16px;">Aquecimento de Números :</p>
+                    <p style="z-index: 1; margin: 0px; margin-left: 16px;">Aquecimento de Números</p>
                 </div>
                 
                 <!-- Status do Aquecimento -->
@@ -176,7 +173,7 @@
                             <div id="warmup_status_indicator" style="width: 12px; height: 12px; border-radius: 50%; background: #ff4444;"></div>
                             <span style="color: #fff; font-weight: bold;">Status: <span id="warmup_status_text">Desconectado</span></span>
                         </div>
-                        <button id="warmup_toggle_btn" style="background: #ff4444; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">
+                        <button id="warmup_toggle_btn" style="background: #1B5E20; color: #ffffff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 700;">
                             Conectar
                         </button>
                     </div>
@@ -195,7 +192,7 @@
                     <div style="margin-bottom: 12px;">
                         <label style="color: #ccc; font-size: 12px; display: block; margin-bottom: 4px;">Como selecionar números:</label>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                            <button id="warmup_add_numbers_btn" style="background: #4CAF50; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">
+                            <button id="warmup_add_numbers_btn" style="background: #1B5E20; color: #ffffff; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 700;">
                                 ➕ Adicionar Números
                             </button>
                             <button id="warmup_upload_excel_btn" style="background: #2196F3; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">
@@ -225,7 +222,7 @@
                         <button class="conversation-type-btn" data-type="business" style="background: #2196F3; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">
                             🏢 Negócios
                         </button>
-                        <button class="conversation-type-btn" data-type="social" style="background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                        <button class="conversation-type-btn" data-type="social" style="background: #1B5E20; color: #ffffff; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 700;">
                             👥 Social
                         </button>
                         <button class="conversation-type-btn" data-type="customer" style="background: #FF9800; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">
@@ -317,9 +314,9 @@
                     </div>
                 </div>
             </div>
-            <div id="show_premium_features" style="background: #000;display: none;width: 100%;">
+            <div id="show_premium_features" style="display: none;width: 100%;">
                 <div class="premium_features_divider">
-                    <p style="z-index: 1000; color: #fff; margin: 0px; margin-left: 16px;">Features :</p>
+                    <p style="z-index: 1; margin: 0px; margin-left: 16px;">Features</p>
                 </div>
                 <div class="premium_feature_block">
                     <div class="premium_feature_image_block">
@@ -450,7 +447,7 @@
 
                 <!--faqs section-->
                 <div class="premium_features_divider">
-                    <p style="z-index: 1000; color: #fff; margin: 0px; margin-left: 16px;">Perguntas Frequentes :</p>
+                    <p style="z-index: 1; margin: 0px; margin-left: 16px;">Perguntas Frequentes</p>
                 </div>
                 <div class="premium_feature_faq"></div>
                 <!--faqs section-->
@@ -460,7 +457,7 @@
         <!-- ======================================== -->
         <!-- INTERFACE PRINCIPAL DE FUNCIONALIDADES -->
         <!-- ======================================== -->
-        <div id="popup_functionality" style="background: #fff;width: 100%;">
+        <div id="popup_functionality" style="width: 100%;">
             
             <!-- ======================================== -->
             <!-- MODAL DE CONFIGURAÇÃO INICIAL DO NÚMERO -->
@@ -474,7 +471,7 @@
                 <!-- Conteúdo do modal -->
                 <div style="position: fixed;z-index: 1002;background: #fff;padding: 12px;top: 240px;">
                     <!-- Título do modal -->
-                    <div style="font-size: 16px;line-height: 29px;color: #62D9C7;" data-translate-text>Please enter your WhatsApp number to continue</div>
+                    <div style="font-size: 16px;line-height: 29px;color: #0b4f8a;" data-translate-text>Please enter your WhatsApp number to continue</div>
                     
                     <!-- Formulário de entrada do número -->
                     <div style="display: flex;margin: 18px 16px;">
@@ -483,7 +480,7 @@
                         <!-- Campo para número do telefone -->
                         <input type="text" id="my_number" name="my_number" placeholder="9876543210" style="margin: 0px 12px;">
                         <!-- Botão de submissão -->
-                        <button class="CtaBtn" id="my_number_submit" style="border: 0px;margin-left: 8px;width: 120px;height: 32px;background-color: #62D9C7;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
+                        <button class="CtaBtn" id="my_number_submit" style="border: 0px;margin-left: 8px;width: 120px;height: 32px;background-color: #0b4f8a;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
                             Submit</button>
                     </div>
                     
@@ -496,12 +493,12 @@
                 <div style="background-color: rgba(0, 0, 0, 0.5);opacity: .95 !important;height: 2848px;width: 1440px;
                     position: fixed;left: 0px;top: 0px;z-index: 1001;"></div>
                 <div style="position: fixed;z-index: 1002;background: #fff;padding: 12px;top: 240px;">
-                    <div style="font-size: 16px;line-height: 29px;color: #62D9C7;margin-left: 12px;" data-translate-text>You won't be able to edit your number once submitted. Please confirm the number : </div>
+                    <div style="font-size: 16px;line-height: 29px;color: #0b4f8a;margin-left: 12px;" data-translate-text>You won't be able to edit your number once submitted. Please confirm the number : </div>
                     <div id="confirm_my_number" style="margin: 12px auto;font-size: 14px;margin-left: 18px;">+91-1234567890</div>
                     <div style="display: flex;">
-                        <button class="CtaBtn" id="confirm_number_submit" style="border: 0px;margin-left: 8px;width: 120px;height: 32px;background-color: #62D9C7;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
+                        <button class="CtaBtn" id="confirm_number_submit" style="border: 0px;margin-left: 8px;width: 120px;height: 32px;background-color: #0b4f8a;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
                             Submit</button>
-                        <button class="CtaBtn" id="edit_number_submit" style="border: 1px solid #62D9C7;margin-left: 8px;width: 120px;height: 32px;background-color: #fff;border-radius: 4px;color: #62D9C7;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
+                        <button class="CtaBtn" id="edit_number_submit" style="border: 1px solid #0b4f8a;margin-left: 8px;width: 120px;height: 32px;background-color: #fff;border-radius: 4px;color: #0b4f8a;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
                             Edit</button>
                     </div>
                 </div>
@@ -535,7 +532,7 @@
                         <br/>
                         <span data-translate-text>You can also set a message template for customers to use when they open the chat link.</span>
                     </div>
-                    <button class="CtaBtn" id="chat_link_info_popup_okay" style="border: 0px;margin: 8px 120px;width: 180px;height: 32px;background-color: #62D9C7;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;">
+                    <button class="CtaBtn" id="chat_link_info_popup_okay" style="border: 0px;margin: 8px 120px;width: 180px;height: 32px;background-color: #0b4f8a;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;">
                         Okay</button>
                 </div>
             </div>
@@ -913,10 +910,10 @@
                         <div class="text_body" style="position: absolute; top: 0px; margin: 0px; padding: 0px;color: red;display: none;" id="error_message"></div>
                         
                         <!-- Botão de agendamento (oculto por padrão) -->
-                        <button hidden class="CtaBtn" id="schedule" style="border: 0px;width: 120px;height: 32px;background-color: #2758D4;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;"> Schedule</button>
+                        <button hidden class="CtaBtn" id="schedule" style="border: 0px;width: 120px;height: 32px;background-color: #0f766e;border-radius: 8px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(15, 23, 42, 0.18);font-family: PT Sans Caption;font-weight: 700;"> Schedule</button>
                         
                         <!-- Botão principal de envio -->
-                        <button class="CtaBtn" id="sender" style="border: 0px;width: 120px;height: 32px;background-color: #000000;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;"> Send</button>
+                        <button class="CtaBtn" id="sender" style="border: 0px;width: 120px;height: 32px;background-color: #0b4f8a;border-radius: 8px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(15, 23, 42, 0.18);font-family: PT Sans Caption;font-weight: 700;"> Send</button>
                         
                         <div id="report-box" class="report-box dropdown-box">
                             <button id="report-selector" class="CtaBtn btn report-selector dropdown">
