@@ -55,6 +55,8 @@
 
     --color-red-bright: #dc2626;
     --color-red-dark: #b91c1c;
+
+    --vt-blue: #0d508b;
 }
 
 @font-face {
@@ -184,14 +186,36 @@ body {
     width: 100%;
 }
 
-.header-tab-content img.header-brand {
-    width: auto;
-    height: 48px;
+.header-tab-content .vt-logo.header-brand {
+    --vt-size: 52px;
     max-width: 100%;
-    background: transparent;
-    border-radius: 0;
-    padding: 0;
-    object-fit: contain;
+}
+
+.vt-logo {
+    --vt-size: 48px;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    color: var(--color-brand);
+    line-height: 1;
+}
+
+.vt-logo__word {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+}
+
+.vt-logo__name {
+    font-family: Montserrat, "Segoe UI", sans-serif !important;
+    font-weight: 800;
+    font-size: calc(var(--vt-size) * 0.52);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--color-brand);
+    white-space: nowrap;
 }
 
 .headerLogoText {
@@ -430,7 +454,7 @@ body {
 .action_buttons_div {
     position: relative;
     display: flex;
-    align-items: start;
+    align-items: center;
     justify-content: start;
     gap: 10px;
     padding: 15px 0px 30px;
@@ -2704,6 +2728,61 @@ img[src*="prime_"] {
     background-color: var(--color-brand) !important;
     color: #fff !important;
     border-radius: 8px !important;
+}
+
+/* O rótulo fica inteiro dentro do botão, centralizado. */
+#my_number_submit,
+#confirm_number_submit,
+#edit_number_submit,
+#chat_link_info_popup_okay,
+#schedule,
+#sender,
+.help_popup_okay,
+.report-selector,
+#activation-modal button,
+#trial-activation-modal button,
+#floating-activation-button button {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 8px 16px !important;
+    line-height: 1.2 !important;
+    font-size: 14px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-align: center !important;
+}
+
+.help_popup_okay,
+#chat_link_info_popup_okay {
+    display: flex !important;
+    width: 180px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+#chat_link_info_popup_okay {
+    margin-top: 8px !important;
+    margin-bottom: 8px !important;
+}
+
+.report-selector {
+    width: auto !important;
+    min-width: 168px !important;
+}
+
+#activation-modal button,
+#trial-activation-modal button,
+#floating-activation-button button {
+    font-size: 16px !important;
+    padding: 12px 24px !important;
+    min-height: 48px !important;
 }
 
 #schedule {

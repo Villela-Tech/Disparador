@@ -53,6 +53,7 @@
         <!-- ======================================== -->
         <!-- Fonte Google Fonts para interface -->
         <link href='https://fonts.googleapis.com/css?family=PT Sans Caption' rel='stylesheet'>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
         
         <!-- Estilos para formatação de telefones -->
         <link rel="stylesheet" href="css/intlTelInput.css">
@@ -122,7 +123,11 @@
             <div style="display: flex; justify-content: center;">
                 <div id="select_functionality_container" class="CtaPopupHeader header-tab functionality-tab active">
                     <div id="select_functionality" class="header-tab-content functionality-tab-content">
-                        <img src="logo/villela-tech.png" class="header-brand" alt="Villela Tech" />
+                        <div class="vt-logo header-brand" role="img" aria-label="Sender">
+                            <span class="vt-logo__word">
+                                <span class="vt-logo__name">Sender</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -474,7 +479,7 @@
                     <div style="font-size: 16px;line-height: 29px;color: #0b4f8a;" data-translate-text>Please enter your WhatsApp number to continue</div>
                     
                     <!-- Formulário de entrada do número -->
-                    <div style="display: flex;margin: 18px 16px;">
+                    <div style="display: flex;align-items: center;margin: 18px 16px;">
                         <!-- Campo para código do país -->
                         <input type="text" id="my_number_code" name="my_number_code" style="width: 40px;" placeholder="+91">
                         <!-- Campo para número do telefone -->
@@ -495,7 +500,7 @@
                 <div style="position: fixed;z-index: 1002;background: #fff;padding: 12px;top: 240px;">
                     <div style="font-size: 16px;line-height: 29px;color: #0b4f8a;margin-left: 12px;" data-translate-text>You won't be able to edit your number once submitted. Please confirm the number : </div>
                     <div id="confirm_my_number" style="margin: 12px auto;font-size: 14px;margin-left: 18px;">+91-1234567890</div>
-                    <div style="display: flex;">
+                    <div style="display: flex;align-items: center;gap: 8px;">
                         <button class="CtaBtn" id="confirm_number_submit" style="border: 0px;margin-left: 8px;width: 120px;height: 32px;background-color: #0b4f8a;border-radius: 4px;color: white;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>
                             Submit</button>
                         <button class="CtaBtn" id="edit_number_submit" style="border: 1px solid #0b4f8a;margin-left: 8px;width: 120px;height: 32px;background-color: #fff;border-radius: 4px;color: #0b4f8a;cursor: pointer;box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);font-family: PT Sans Caption;font-weight: 700;" data-translate-text>

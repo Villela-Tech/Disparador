@@ -5,7 +5,6 @@ const LIGHT_GREY_COLOR = "#e2e8f0";
 var how_to_use1 = chrome.runtime.getURL("logo/ProSender-GIF-1.gif");
 var how_to_use2 = chrome.runtime.getURL("logo/ProSender-GIF-2.gif");
 var how_to_use3 = chrome.runtime.getURL("logo/ProSender-GIF-3.gif");
-var logo_img = chrome.runtime.getURL("logo/villela-tech.png");
 
 let HOW_TO_USE = [
     {
@@ -54,7 +53,11 @@ function howToUsePopup() {
                     <p>How to use</p>
                 </div>
                 <div class="how_to_use_logo">
-                    <img class="how_to_use_logo_img" src="${logo_img}" alt="Villela Tech"/>
+                    <div class="vt-logo" role="img" aria-label="Sender">
+                        <span class="vt-logo__word">
+                            <span class="vt-logo__name">Sender</span>
+                        </span>
+                    </div>
                 </div>
             </div>
             <div class="how_to_use_body">
