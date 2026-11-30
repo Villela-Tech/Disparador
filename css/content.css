@@ -2,12 +2,18 @@
 @import url("https://fonts.googleapis.com/css2?family=PT+Sans+Caption&display=swap");
 
 :root {
-    --pro-sender-color-green: #000000;
-    --pro-sender-color-green-bright: #333333;
-    --pro-sender-color-green-dark: #000000;
-    --pro-sender-color-primary: #000000;
-    --pro-sender-color-primary-bright: #333333;
-    --pro-sender-color-primary-dark: #000000;
+    --color-ink: #0f172a;
+    --color-muted: #475569;
+    --color-brand: #0b4f8a;
+    --color-brand-dark: #083a66;
+    --color-accent: #0f766e;
+    --color-surface: #f1f5f9;
+    --pro-sender-color-green: var(--color-accent);
+    --pro-sender-color-green-bright: #14b8a6;
+    --pro-sender-color-green-dark: #0b5f59;
+    --pro-sender-color-primary: var(--color-brand);
+    --pro-sender-color-primary-bright: #1565a8;
+    --pro-sender-color-primary-dark: var(--color-brand-dark);
 }
 
 .modal {
@@ -1364,7 +1370,8 @@ footer._ak1i {
 }
 
 .how_to_use_logo_img {
-    width: 50px;
+    height: 42px;
+    width: auto;
 }
 
 .how_to_use_logo_name {

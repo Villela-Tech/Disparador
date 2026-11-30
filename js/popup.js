@@ -2592,9 +2592,8 @@ function getMessage() {
         document.getElementById("select_functionality_container").classList.remove('active');
         document.getElementById("select_premium_container").classList.add('active');
 
-        document.getElementById("add_business_text").style.color = '#fff';
+        document.getElementById("add_business_text").style.color = '';
         // document.getElementById("add_business_img").src = 'logo/plus (1).png';
-        document.getElementById("ps-logo-right").style.color="#C4C4C4"
         showFaqsSection();
 
     });
@@ -2606,15 +2605,14 @@ function getMessage() {
         document.getElementById("select_functionality_container").classList.add('active');
         document.getElementById("select_premium_container").classList.remove('active');
 
-        document.getElementById("add_business_text").style.color = '#C4C4C4';
-        document.getElementById("ps-logo-right").style.color="#fff"
+        document.getElementById("add_business_text").style.color = '';
         // document.getElementById("add_business_img").src = 'logo/plus.png';
         // user info
     });
     $('#back_to_functionality').click(function () {
         document.getElementById("popup_functionality").style.display = 'block';
         document.getElementById("show_premium_features").style.display = 'none';
-        document.getElementById("select_functionality").style.background = '#62D9C7';
+        document.getElementById("select_functionality").style.background = '';
     });
 
     $("#csv").on("change", async function (e) {
@@ -3559,7 +3557,8 @@ function showTab(tabName) {
             if (totalSent < 50) {
                 return {
                     status: 'Frio',
-                    color: '#2196F3',
+                    color: '#64B5F6',
+                    textColor: '#E3F2FD',
                     icon: '❄️',
                     description: 'Chip frio - precisa aquecer mais',
                     dailyGoal: 10,
@@ -3568,7 +3567,8 @@ function showTab(tabName) {
             } else if (totalSent < 100) {
                 return {
                     status: 'Melhorando',
-                    color: '#FF9800',
+                    color: '#FFB74D',
+                    textColor: '#FFF3E0',
                     icon: '🔥',
                     description: 'Chip melhorando - continue aquecendo',
                     dailyGoal: 20,
@@ -3577,7 +3577,8 @@ function showTab(tabName) {
             } else if (totalSent < 150) {
                 return {
                     status: 'Quase Quente',
-                    color: '#FF5722',
+                    color: '#FF8A65',
+                    textColor: '#FBE9E7',
                     icon: '🌡️',
                     description: 'Chip quase quente - quase lá!',
                     dailyGoal: 30,
@@ -3586,7 +3587,8 @@ function showTab(tabName) {
             } else if (totalSent < 200) {
                 return {
                     status: 'Quente',
-                    color: '#F44336',
+                    color: '#EF9A9A',
+                    textColor: '#FFEBEE',
                     icon: '🔥',
                     description: 'Chip quente - funcionando bem!',
                     dailyGoal: 40,
@@ -3595,7 +3597,8 @@ function showTab(tabName) {
             } else {
                 return {
                     status: 'Aquecido',
-                    color: '#4CAF50',
+                    color: '#A5D6A7',
+                    textColor: '#E8F5E9',
                     icon: '✅',
                     description: 'Chip totalmente aquecido!',
                     dailyGoal: 50,
@@ -3615,40 +3618,40 @@ function showTab(tabName) {
             const dailyProgress = Math.min((todaySent / chipStatus.dailyGoal) * 100, 100);
             
             const displayText = `
-                <div id="connected-number-display" style="background: #2d5a2d; padding: 12px; border-radius: 8px; margin: 8px 0;">
-                    <div style="color: #4CAF50; font-weight: bold; margin-bottom: 8px;">📱 Número Conectado</div>
-                    <div style="color: #fff; font-size: 12px; margin: 2px 0;">Número: ${stats.number}</div>
-                    <div style="color: #4CAF50; font-size: 11px; margin: 2px 0;">📤 Enviadas: ${stats.totalSent}</div>
+                <div id="connected-number-display" style="background: #143214; padding: 12px; border-radius: 8px; margin: 8px 0; border: 1px solid #2f6b2f;">
+                    <div style="color: #ffffff; font-weight: bold; margin-bottom: 8px;">📱 Número Conectado</div>
+                    <div style="color: #ffffff; font-size: 13px; margin: 2px 0;">Número: ${stats.number}</div>
+                    <div style="color: #c8e6c9; font-size: 12px; margin: 2px 0;">📤 Enviadas: ${stats.totalSent}</div>
                     
                     <!-- Meta Diária -->
-                    <div style="margin: 6px 0; padding: 6px; background: rgba(0,0,0,0.3); border-radius: 4px;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <span style="color: ${chipStatus.color}; font-size: 11px; font-weight: bold;">
+                    <div style="margin: 6px 0; padding: 8px; background: rgba(0,0,0,0.45); border-radius: 4px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;">
+                            <span style="color: ${chipStatus.textColor}; font-size: 12px; font-weight: bold;">
                                 🎯 Meta Diária: ${chipStatus.level}
                             </span>
-                            <span style="color: #ccc; font-size: 10px;">${todaySent}/${chipStatus.dailyGoal}</span>
+                            <span style="color: #ffffff; font-size: 12px; font-weight: bold;">${todaySent}/${chipStatus.dailyGoal}</span>
                         </div>
-                        <div style="background: #444; height: 6px; border-radius: 3px; overflow: hidden;">
+                        <div style="background: #0a0a0a; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #8a8a8a;">
                             <div style="background: ${chipStatus.color}; height: 100%; width: ${dailyProgress}%; transition: width 0.3s;"></div>
                         </div>
-                        <div style="color: #ccc; font-size: 9px; margin-top: 2px;">${dailyProgress.toFixed(1)}% da meta diária</div>
+                        <div style="color: #f5f5f5; font-size: 11px; margin-top: 4px;">${dailyProgress.toFixed(1)}% da meta diária</div>
                     </div>
                     
                     <!-- Status do Chip -->
-                    <div style="margin: 6px 0; padding: 6px; background: rgba(0,0,0,0.3); border-radius: 4px;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <span style="color: ${chipStatus.color}; font-size: 11px; font-weight: bold;">
+                    <div style="margin: 6px 0; padding: 8px; background: rgba(0,0,0,0.45); border-radius: 4px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;">
+                            <span style="color: ${chipStatus.textColor}; font-size: 12px; font-weight: bold;">
                                 🔥 Status do Chip: ${chipStatus.level}
                             </span>
-                            <span style="color: #ccc; font-size: 10px;">${progress}%</span>
+                            <span style="color: #ffffff; font-size: 12px; font-weight: bold;">${progress}%</span>
                         </div>
-                        <div style="color: #ccc; font-size: 9px;">${chipStatus.description}</div>
-                        <div style="background: #444; height: 4px; border-radius: 2px; overflow: hidden; margin-top: 4px;">
+                        <div style="color: #f5f5f5; font-size: 12px;">${chipStatus.description}</div>
+                        <div style="background: #0a0a0a; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #8a8a8a; margin-top: 4px;">
                             <div style="background: ${chipStatus.color}; height: 100%; width: ${progress}%; transition: width 0.3s;"></div>
                         </div>
                     </div>
                     
-                    <div style="color: #ccc; font-size: 10px; margin: 2px 0;">🕐 Última atividade: ${stats.lastActivity ? new Date(stats.lastActivity).toLocaleString() : 'Nunca'}</div>
+                    <div style="color: #f5f5f5; font-size: 12px; margin: 2px 0;">🕐 Última atividade: ${stats.lastActivity ? new Date(stats.lastActivity).toLocaleString() : 'Nunca'}</div>
                 </div>
             `;
             
@@ -4325,14 +4328,24 @@ function showTab(tabName) {
             const statusText = $('#warmup_status_text');
             const toggleBtn = $('#warmup_toggle_btn');
             
+            toggleBtn.attr('data-connected', connected ? '1' : '0');
+
             if (connected) {
-                statusIndicator.css('background', '#4CAF50');
+                statusIndicator.css('background', '#0f766e');
                 statusText.text('Conectado');
-                toggleBtn.text('Desconectar').css('background', '#ff4444');
+                toggleBtn.text('Desconectar').css({
+                    background: '#dc2626',
+                    color: '#ffffff',
+                    border: 'none'
+                });
             } else {
-                statusIndicator.css('background', '#ff4444');
+                statusIndicator.css('background', '#dc2626');
                 statusText.text('Desconectado');
-                toggleBtn.text('Ativar Aquecimento').css('background', '#4CAF50');
+                toggleBtn.text('Ativar Aquecimento').css({
+                    background: '#0b4f8a',
+                    color: '#ffffff',
+                    border: 'none'
+                });
                 
                 // Atualizar informações úteis quando desconectado
                 updateDisconnectedStatus();
@@ -4354,14 +4367,26 @@ function showTab(tabName) {
         function checkWarmupNumbers() {
             chrome.storage.local.get(['warmupNumbers'], function(result) {
                 const numbers = result.warmupNumbers || [];
+                const connected = $('#warmup_toggle_btn').attr('data-connected') === '1';
                 const toggleBtn = $('#warmup_toggle_btn');
                 
-                if (numbers.length > 0) {
-                    // Há números - botão ativo
-                    toggleBtn.prop('disabled', false).css('opacity', '1');
+                if (numbers.length > 0 || connected) {
+                    toggleBtn.prop('disabled', false).css({
+                        opacity: '1',
+                        cursor: 'pointer',
+                        color: '#ffffff',
+                        border: 'none',
+                        background: connected ? '#dc2626' : '#0b4f8a'
+                    });
                 } else {
-                    // Não há números - botão desabilitado
-                    toggleBtn.prop('disabled', true).css('opacity', '0.5');
+                    // Sem números o botão fica inativo, mas o rótulo continua legível
+                    toggleBtn.prop('disabled', true).css({
+                        opacity: '1',
+                        cursor: 'not-allowed',
+                        background: '#94a3b8',
+                        color: '#ffffff',
+                        border: 'none'
+                    });
                 }
             });
         }
@@ -4417,7 +4442,7 @@ function showTab(tabName) {
                         </div>
                         
                         <div style="display: flex; gap: 8px; justify-content: center;">
-                            <button id="warmup-add-numbers-confirm" style="background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+                            <button id="warmup-add-numbers-confirm" style="background: #1B5E20; color: #ffffff; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: 700;">
                                 ✅ Adicionar
                             </button>
                             <button id="warmup-add-numbers-cancel" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
@@ -4606,7 +4631,7 @@ function showTab(tabName) {
                             <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; background: #444; margin: 2px 0; border-radius: 4px;">
                                 <div style="flex: 1;">
                                     <div style="color: #fff; font-size: 11px;">${number}</div>
-                                    <div style="color: #4CAF50; font-size: 9px;">📤 ${stats.sent} enviadas | 🕐 ${lastSentText}</div>
+                                    <div style="color: #C8E6C9; font-size: 11px;">📤 ${stats.sent} enviadas | 🕐 ${lastSentText}</div>
                                 </div>
                                 <button class="remove-warmup-number" data-index="${index}" style="background: #f44336; color: white; border: none; padding: 2px 6px; border-radius: 2px; cursor: pointer; font-size: 10px;">×</button>
                             </div>
