@@ -180,52 +180,12 @@ function showFloatingActivationButton() {
     $('#floating-activation-button').remove();
     
     const buttonHtml = `
-        <div id="floating-activation-button" style="
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
-            animation: float 3s ease-in-out infinite;
-        ">
-            <button class="CtaBtn" style="
-                background: #25D366;
-                color: white;
-                border: none;
-                padding: 15px 25px;
-                border-radius: 25px;
-                font-size: 16px;
-                font-weight: bold;
-                cursor: pointer;
-                box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-family: 'PT Sans Caption', sans-serif;
-                transition: all 0.3s ease;
-                animation: pulse 2s infinite;
-            ">
-                <span style="font-size: 18px;">🔑</span>
+        <div id="floating-activation-button">
+            <button class="CtaBtn" type="button">
+                <span>🔑</span>
                 <span>Ativar Licença</span>
             </button>
         </div>
-        
-        <style>
-            @keyframes float {
-                0%, 100% { transform: translateY(0px); }
-                50% { transform: translateY(-10px); }
-            }
-            
-            @keyframes pulse {
-                0% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
-                50% { box-shadow: 0 4px 25px rgba(37, 211, 102, 0.6); }
-                100% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
-            }
-            
-            #floating-activation-button button:hover {
-                transform: scale(1.05);
-                box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
-            }
-        </style>
     `;
     
     $('body').append(buttonHtml);
@@ -530,50 +490,12 @@ function addContactButton() {
     
     // Adicionar botão de contato
     const contactButton = `
-        <div id="contact-button-main" style="
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
-        ">
-            <button id="contact-main-button" style="
-                background: linear-gradient(135deg, #25D366, #1ea952);
-                color: white;
-                border: none;
-                padding: 16px 24px;
-                border-radius: 50px;
-                font-size: 14px;
-                cursor: pointer;
-                box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                font-weight: bold;
-                transition: all 0.3s ease;
-                animation: pulse-gentle 2s infinite;
-                border: 2px solid rgba(255, 255, 255, 0.2);
-            ">
-                <span style="font-size: 16px;">🔑</span>
+        <div id="contact-button-main">
+            <button id="contact-main-button" type="button">
+                <span>🔑</span>
                 <span>Ativar Licença</span>
             </button>
         </div>
-        
-        <style>
-            @keyframes pulse-gentle {
-                0% {
-                    transform: scale(1);
-                    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
-                }
-                50% {
-                    transform: scale(1.05);
-                    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
-                }
-                100% {
-                    transform: scale(1);
-                    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
-                }
-            }
-        </style>
     `;
     
     $('body').append(contactButton);
@@ -602,6 +524,23 @@ function addContactButton() {
     );
 }
 
+// Impede fechar modal ao clicar no overlay (fora do card)
+function lockModalBackdrop(selector) {
+    const $modal = $(selector);
+    if (!$modal.length) return;
+
+    $modal.off('click.modalLock').on('click.modalLock', function(e) {
+        if (e.target === this) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+
+    $modal.children().first().off('click.modalLock').on('click.modalLock', function(e) {
+        e.stopPropagation();
+    });
+}
+
 // ========================================
 // EXIBIÇÃO DO MODAL DE ATIVAÇÃO
 // ========================================
@@ -613,6 +552,7 @@ function showActivationModal() {
     }
     
     $('#activation-modal').show();
+    lockModalBackdrop('#activation-modal');
 }
 
 // ========================================
@@ -626,6 +566,7 @@ function showContactModal() {
     }
     
     $('#contact-modal').show();
+    lockModalBackdrop('#contact-modal');
 }
 
 // ========================================
@@ -638,30 +579,12 @@ function createActivationModal() {
         const trialUsed = syncData && syncData.trialUsed === true;
         
         const modalHtml = `
-        <div id="activation-modal" class="activation-modal" style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        ">
-            <div class="activation-content" style="
-                background: white;
-                padding: 30px;
-                border-radius: 10px;
-                text-align: center;
-                max-width: 400px;
-                width: 90%;
-            ">
-                <div style="font-size: 48px; margin-bottom: 20px;">🔑</div>
-                <h2 style="color: #333; margin-bottom: 15px;">Ativação Necessária</h2>
-                <p style="color: #666; margin-bottom: 25px; line-height: 1.5;">
-                    Olá! 😊 O Sender é um projeto que desenvolvemos com muito carinho. 
+        <div id="activation-modal" class="activation-modal app-modal-overlay">
+            <div class="activation-content app-modal-card">
+                <div class="app-modal-icon">🔑</div>
+                <h2 class="app-modal-title">Ativação Necessária</h2>
+                <p class="app-modal-subtitle">
+                    Olá! O Sender é um projeto que desenvolvemos com muito carinho.
                     <br><br>
                     ${trialUsed ? 
                         'Você já utilizou seu período de teste. Ative sua licença mensal (30 dias) com uma chave válida.' : 
@@ -669,68 +592,28 @@ function createActivationModal() {
                     }
                 </p>
                 
-                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #25D366;">
-                    <div style="font-size: 16px; font-weight: bold; color: #25D366; margin-bottom: 5px;">
-                        💰 Licença Mensal: R$ 14,90
-                    </div>
-                    <div style="font-size: 12px; color: #666;">
+                <div class="app-modal-info-card brand">
+                    <div class="app-modal-info-main">💰 Licença Mensal: R$ 14,90</div>
+                    <div class="app-modal-info-sub">
                         Acesso completo a todas as funcionalidades por 30 dias
                     </div>
                 </div>
-                <div style="margin-bottom: 25px;">
-                    ${!trialUsed ? `<button id="start-trial" class="CtaBtn" style="
-                        background: #FFA500;
-                        color: white;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 5px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-right: 10px;
-                        margin-bottom: 10px;
-                        font-weight: bold;
-                    ">🧪 3 Dias de Teste</button>` : ''}
-                    <button id="activate-extension" class="CtaBtn" style="
-                        background: #25D366;
-                        color: white;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 5px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-right: 10px;
-                        margin-bottom: 10px;
-                    ">🔑 Ativar Licença</button>
-                    <button id="contact-whatsapp" style="
-                        background: #25D366;
-                        color: white;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 5px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-right: 10px;
-                        margin-bottom: 10px;
-                    ">📱 Entrar em Contato</button>
-                    <button id="close-activation-modal" style="
-                        background: #ccc;
-                        color: #333;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 5px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-bottom: 10px;
-                    ">Fechar</button>
+
+                <div class="app-modal-actions stacked">
+                    ${!trialUsed ? `<button id="start-trial" class="app-modal-btn trial CtaBtn" type="button">3 Dias de Teste</button>` : ''}
+                    <button id="activate-extension" class="app-modal-btn primary CtaBtn" type="button">Ativar Licença</button>
+                    <button id="contact-whatsapp" class="app-modal-btn outline" type="button">Entrar em Contato</button>
                 </div>
-                <p style="font-size: 12px; color: #999;">
-                    Entre em contato via WhatsApp para obter sua chave de ativação
+
+                <p class="app-modal-footnote">
+                    Escolha uma das opções acima para continuar
                 </p>
             </div>
         </div>
     `;
     
     $('body').append(modalHtml);
+    lockModalBackdrop('#activation-modal');
     
     // Event listeners para o modal
     $('#start-trial').click(function() {
@@ -761,10 +644,6 @@ function createActivationModal() {
         showKeyInputModal();
     });
     
-    $('#close-activation-modal').click(function() {
-        $('#activation-modal').hide();
-    });
-    
     $('#contact-whatsapp').click(function() {
         // Fechar modal de ativação
         $('#activation-modal').hide();
@@ -782,71 +661,31 @@ function createActivationModal() {
 // Função que cria o modal de contato
 function createContactModal() {
     const contactModalHtml = `
-        <div id="contact-modal" class="contact-modal" style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 10001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        ">
-            <div class="contact-content" style="
-                background: white;
-                padding: 30px;
-                border-radius: 10px;
-                text-align: center;
-                max-width: 400px;
-                width: 90%;
-            ">
-                <div style="font-size: 48px; margin-bottom: 20px;">📱</div>
-                <h2 style="color: #333; margin-bottom: 15px;">Entre em Contato</h2>
-                <p style="color: #666; margin-bottom: 25px; line-height: 1.5;">
+        <div id="contact-modal" class="contact-modal app-modal-overlay">
+            <div class="contact-content app-modal-card">
+                <div class="app-modal-icon">💬</div>
+                <h2 class="app-modal-title">Entre em Contato</h2>
+                <p class="app-modal-subtitle">
                     Para obter sua chave de ativação, entre em contato conosco via WhatsApp.
                 </p>
                 
-                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #25D366;">
-                    <div style="font-size: 16px; font-weight: bold; color: #25D366; margin-bottom: 5px;">
-                        💰 Licença Mensal: R$ 14,90
-                    </div>
-                    <div style="font-size: 12px; color: #666;">
+                <div class="app-modal-info-card">
+                    <div class="app-modal-info-main">💰 Licença Mensal: R$ 14,90</div>
+                    <div class="app-modal-info-sub">
                         Acesso completo a todas as funcionalidades por 30 dias
                     </div>
                 </div>
-                <div style="margin-bottom: 25px;">
-                    <button id="contact-whatsapp-modal" style="
-                        background: #25D366;
-                        color: white;
-                        border: none;
-                        padding: 15px 30px;
-                        border-radius: 5px;
-                        font-size: 18px;
-                        cursor: pointer;
-                        margin-right: 10px;
-                        margin-bottom: 10px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 10px;
-                    ">
-                        <span>📱</span>
-                        <span>WhatsApp: (51) 9498-1842</span>
+
+                <div class="app-modal-actions stacked">
+                    <button id="contact-whatsapp-modal" class="app-modal-btn whatsapp" type="button">
+                        WhatsApp: (51) 9498-1842
                     </button>
-                    <button id="close-contact-modal" style="
-                        background: #ccc;
-                        color: #333;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 5px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-bottom: 10px;
-                    ">Fechar</button>
+                    <button id="close-contact-modal" class="app-modal-btn secondary" type="button">
+                        Fechar
+                    </button>
                 </div>
-                <p style="font-size: 12px; color: #999;">
+
+                <p class="app-modal-footnote">
                     Clique no botão acima para abrir o WhatsApp automaticamente
                 </p>
             </div>
@@ -854,6 +693,7 @@ function createContactModal() {
     `;
     
     $('body').append(contactModalHtml);
+    lockModalBackdrop('#contact-modal');
     
     // Event listeners para o modal de contato
     $('#contact-whatsapp-modal').click(function() {
@@ -871,6 +711,8 @@ function createContactModal() {
     
     $('#close-contact-modal').click(function() {
         $('#contact-modal').hide();
+        // Volta para o fluxo de ativação (não permite sair sem etapa)
+        showActivationModal();
     });
 }
 
@@ -885,6 +727,7 @@ function showKeyInputModal() {
     }
     
     $('#key-input-modal').show();
+    lockModalBackdrop('#key-input-modal');
 }
 
 // ========================================
@@ -893,99 +736,37 @@ function showKeyInputModal() {
 // Função que cria o modal moderno para inserir chave
 function createKeyInputModal() {
     const keyInputModalHtml = `
-        <div id="key-input-modal" class="key-input-modal" style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 10002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        ">
-            <div class="key-input-content" style="
-                background: white;
-                padding: 40px;
-                border-radius: 15px;
-                text-align: center;
-                max-width: 500px;
-                width: 90%;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            ">
-                <div style="font-size: 64px; margin-bottom: 20px;">🔑</div>
-                <h2 style="color: #333; margin-bottom: 10px; font-size: 24px;">Ativação da Licença</h2>
-                <p style="color: #666; margin-bottom: 30px; line-height: 1.5; font-size: 16px;">
+        <div id="key-input-modal" class="key-input-modal app-modal-overlay">
+            <div class="key-input-content app-modal-card">
+                <div class="app-modal-icon">🔑</div>
+                <h2 class="app-modal-title">Ativação da Licença</h2>
+                <p class="app-modal-subtitle">
                     Digite sua chave de ativação para liberar todas as funcionalidades do Sender.
                 </p>
                 
-                <div style="margin-bottom: 30px;">
-                    <input type="text" id="activation-key-input" placeholder="Ex: SENDER2024PRO30DIAS" style="
-                        width: 100%;
-                        padding: 15px 20px;
-                        border: 2px solid #ddd;
-                        border-radius: 10px;
-                        font-size: 16px;
-                        text-align: center;
-                        box-sizing: border-box;
-                        transition: border-color 0.3s;
-                    ">
-                    
-                    <div id="key-status" style="
-                        margin-top: 15px;
-                        padding: 10px;
-                        border-radius: 5px;
-                        font-size: 14px;
-                        display: none;
-                    "></div>
+                <div class="app-modal-field">
+                    <input type="text" id="activation-key-input" class="app-modal-input" placeholder="Ex: SENDER2024PRO30DIAS">
+                    <div id="key-status" class="app-modal-status"></div>
                 </div>
                 
-                <div style="margin-bottom: 20px;">
-                    <button id="validate-key" style="
-                        background: #25D366;
-                        color: white;
-                        border: none;
-                        padding: 15px 30px;
-                        border-radius: 10px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        margin-right: 10px;
-                        font-weight: bold;
-                        transition: background-color 0.3s;
-                    ">
-                        ✅ Validar Chave
+                <div class="app-modal-actions dual">
+                    <button id="validate-key" class="app-modal-btn primary" type="button">
+                        Validar Chave
                     </button>
-                    <button id="cancel-key-input" style="
-                        background: #ccc;
-                        color: #333;
-                        border: none;
-                        padding: 15px 30px;
-                        border-radius: 10px;
-                        font-size: 16px;
-                        cursor: pointer;
-                        font-weight: bold;
-                        transition: background-color 0.3s;
-                    ">
-                        ❌ Cancelar
+                    <button id="cancel-key-input" class="app-modal-btn secondary" type="button">
+                        Cancelar
                     </button>
                 </div>
                 
-                <div style="
-                    background: #f8f9fa;
-                    padding: 15px;
-                    border-radius: 10px;
-                    margin-top: 20px;
-                ">
-                    <p style="font-size: 12px; color: #666; margin: 0;">
-                        <strong>💡 Dica:</strong> Digite sua chave de ativação fornecida pelo suporte
-                    </p>
+                <div class="app-modal-tip">
+                    <strong>💡 Dica:</strong> Digite sua chave de ativação fornecida pelo suporte
                 </div>
             </div>
         </div>
     `;
     
     $('body').append(keyInputModalHtml);
+    lockModalBackdrop('#key-input-modal');
     
     // Event listeners para o modal de chave
     $('#validate-key').click(function() {
@@ -999,6 +780,8 @@ function createKeyInputModal() {
     
     $('#cancel-key-input').click(function() {
         $('#key-input-modal').hide();
+        // Volta para o fluxo de ativação (não permite sair sem etapa)
+        showActivationModal();
     });
     
     // Permitir ativação com Enter
@@ -1007,34 +790,6 @@ function createKeyInputModal() {
             $('#validate-key').click();
         }
     });
-    
-    // Adicionar eventos de focus/blur
-    $('#activation-key-input').focus(function() {
-        $(this).css('border-color', '#25D366');
-    });
-    
-    $('#activation-key-input').blur(function() {
-        $(this).css('border-color', '#ddd');
-    });
-    
-    // Adicionar eventos hover para os botões
-    $('#validate-key').hover(
-        function() {
-            $(this).css('background-color', '#1ea952');
-        },
-        function() {
-            $(this).css('background-color', '#25D366');
-        }
-    );
-    
-    $('#cancel-key-input').hover(
-        function() {
-            $(this).css('background-color', '#bbb');
-        },
-        function() {
-            $(this).css('background-color', '#ccc');
-        }
-    );
 }
 
 // ========================================
@@ -1601,88 +1356,34 @@ function showActivationStatus(status) {
                 const daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
                 
                 const statusElement = `
-                    <div class="activation-status activated" style="
-                        position: fixed;
-                        top: 15px;
-                        right: 15px;
-                        background: #25D366;
-                        color: white;
-                        padding: 4px 8px;
-                        border-radius: 4px;
-                        font-size: 10px;
-                        font-weight: bold;
-                        z-index: 1000;
-                        cursor: pointer;
-                        transition: background-color 0.3s;
-                        box-shadow: 0 1px 3px rgba(37, 211, 102, 0.15);
-                        min-width: 120px;
-                        text-align: center;
-                    ">
-                        <div style="font-size: 11px; margin-bottom: 1px;">✅ Ativada</div>
-                        <div style="font-size: 8px; font-weight: normal; opacity: 0.9;">
-                            ${daysLeft} dias restantes
-                        </div>
+                    <div class="activation-status activated">
+                        <div class="activation-status-title">Ativada</div>
+                        <div class="activation-status-subtitle">${daysLeft} dias restantes</div>
                     </div>
                 `;
                 
-                $('body').append(statusElement);
+                $('#activation-status-slot').empty().append(statusElement);
                 
                 // Adicionar eventos
-                $('.activation-status').click(function() {
+                $('.activation-status').off('click').on('click', function() {
                     showActivationDetailsFromStorage();
                 });
-                
-                $('.activation-status').hover(
-                    function() {
-                        $(this).css('background-color', '#1ea952');
-                    },
-                    function() {
-                        $(this).css('background-color', '#25D366');
-                    }
-                );
             }
         });
     } else {
         const statusElement = `
-            <div class="activation-status not-activated" style="
-                position: fixed;
-                top: 15px;
-                right: 15px;
-                background: #ff4444;
-                color: white;
-                padding: 4px 8px;
-                border-radius: 4px;
-                font-size: 10px;
-                font-weight: bold;
-                z-index: 1000;
-                cursor: pointer;
-                transition: background-color 0.3s;
-                box-shadow: 0 1px 3px rgba(255, 68, 68, 0.15);
-                min-width: 120px;
-                text-align: center;
-            ">
-                <div style="font-size: 11px; margin-bottom: 1px;">❌ Não Ativada</div>
-                <div style="font-size: 8px; font-weight: normal; opacity: 0.9;">
-                    Clique para ativar
-                </div>
+            <div class="activation-status not-activated">
+                <div class="activation-status-title">Não Ativada</div>
+                <div class="activation-status-subtitle">Clique para ativar</div>
             </div>
         `;
         
-        $('body').append(statusElement);
+        $('#activation-status-slot').empty().append(statusElement);
         
         // Adicionar eventos
-        $('.activation-status').click(function() {
+        $('.activation-status').off('click').on('click', function() {
             showActivationModal();
         });
-        
-        $('.activation-status').hover(
-            function() {
-                $(this).css('background-color', '#e63939');
-            },
-            function() {
-                $(this).css('background-color', '#ff4444');
-            }
-        );
     }
 }
 
@@ -3557,8 +3258,8 @@ function showTab(tabName) {
             if (totalSent < 50) {
                 return {
                     status: 'Frio',
-                    color: '#64B5F6',
-                    textColor: '#E3F2FD',
+                    color: '#3B82F6',
+                    textColor: '#1D4ED8',
                     icon: '❄️',
                     description: 'Chip frio - precisa aquecer mais',
                     dailyGoal: 10,
@@ -3567,8 +3268,8 @@ function showTab(tabName) {
             } else if (totalSent < 100) {
                 return {
                     status: 'Melhorando',
-                    color: '#FFB74D',
-                    textColor: '#FFF3E0',
+                    color: '#F59E0B',
+                    textColor: '#B45309',
                     icon: '🔥',
                     description: 'Chip melhorando - continue aquecendo',
                     dailyGoal: 20,
@@ -3577,8 +3278,8 @@ function showTab(tabName) {
             } else if (totalSent < 150) {
                 return {
                     status: 'Quase Quente',
-                    color: '#FF8A65',
-                    textColor: '#FBE9E7',
+                    color: '#F97316',
+                    textColor: '#C2410C',
                     icon: '🌡️',
                     description: 'Chip quase quente - quase lá!',
                     dailyGoal: 30,
@@ -3587,8 +3288,8 @@ function showTab(tabName) {
             } else if (totalSent < 200) {
                 return {
                     status: 'Quente',
-                    color: '#EF9A9A',
-                    textColor: '#FFEBEE',
+                    color: '#EF4444',
+                    textColor: '#B91C1C',
                     icon: '🔥',
                     description: 'Chip quente - funcionando bem!',
                     dailyGoal: 40,
@@ -3597,8 +3298,8 @@ function showTab(tabName) {
             } else {
                 return {
                     status: 'Aquecido',
-                    color: '#A5D6A7',
-                    textColor: '#E8F5E9',
+                    color: '#22C55E',
+                    textColor: '#15803D',
                     icon: '✅',
                     description: 'Chip totalmente aquecido!',
                     dailyGoal: 50,
@@ -3618,40 +3319,40 @@ function showTab(tabName) {
             const dailyProgress = Math.min((todaySent / chipStatus.dailyGoal) * 100, 100);
             
             const displayText = `
-                <div id="connected-number-display" style="background: #143214; padding: 12px; border-radius: 8px; margin: 8px 0; border: 1px solid #2f6b2f;">
-                    <div style="color: #ffffff; font-weight: bold; margin-bottom: 8px;">📱 Número Conectado</div>
-                    <div style="color: #ffffff; font-size: 13px; margin: 2px 0;">Número: ${stats.number}</div>
-                    <div style="color: #c8e6c9; font-size: 12px; margin: 2px 0;">📤 Enviadas: ${stats.totalSent}</div>
+                <div id="connected-number-display">
+                    <div class="connected-number-title">📱 Número Conectado</div>
+                    <div class="connected-number-meta">Número: ${stats.number}</div>
+                    <div class="connected-number-meta secondary">📤 Enviadas: ${stats.totalSent}</div>
                     
                     <!-- Meta Diária -->
-                    <div style="margin: 6px 0; padding: 8px; background: rgba(0,0,0,0.45); border-radius: 4px;">
+                    <div class="connected-stat-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;">
-                            <span style="color: ${chipStatus.textColor}; font-size: 12px; font-weight: bold;">
+                            <span class="connected-stat-label" style="color: ${chipStatus.textColor};">
                                 🎯 Meta Diária: ${chipStatus.level}
                             </span>
-                            <span style="color: #ffffff; font-size: 12px; font-weight: bold;">${todaySent}/${chipStatus.dailyGoal}</span>
+                            <span class="connected-stat-value">${todaySent}/${chipStatus.dailyGoal}</span>
                         </div>
-                        <div style="background: #0a0a0a; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #8a8a8a;">
-                            <div style="background: ${chipStatus.color}; height: 100%; width: ${dailyProgress}%; transition: width 0.3s;"></div>
+                        <div class="connected-progress-track">
+                            <div class="connected-progress-fill" style="background: ${chipStatus.color}; width: ${dailyProgress}%;"></div>
                         </div>
-                        <div style="color: #f5f5f5; font-size: 11px; margin-top: 4px;">${dailyProgress.toFixed(1)}% da meta diária</div>
+                        <div class="connected-stat-desc">${dailyProgress.toFixed(1)}% da meta diária</div>
                     </div>
                     
                     <!-- Status do Chip -->
-                    <div style="margin: 6px 0; padding: 8px; background: rgba(0,0,0,0.45); border-radius: 4px;">
+                    <div class="connected-stat-card">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;">
-                            <span style="color: ${chipStatus.textColor}; font-size: 12px; font-weight: bold;">
+                            <span class="connected-stat-label" style="color: ${chipStatus.textColor};">
                                 🔥 Status do Chip: ${chipStatus.level}
                             </span>
-                            <span style="color: #ffffff; font-size: 12px; font-weight: bold;">${progress}%</span>
+                            <span class="connected-stat-value">${progress}%</span>
                         </div>
-                        <div style="color: #f5f5f5; font-size: 12px;">${chipStatus.description}</div>
-                        <div style="background: #0a0a0a; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #8a8a8a; margin-top: 4px;">
-                            <div style="background: ${chipStatus.color}; height: 100%; width: ${progress}%; transition: width 0.3s;"></div>
+                        <div class="connected-stat-desc">${chipStatus.description}</div>
+                        <div class="connected-progress-track">
+                            <div class="connected-progress-fill" style="background: ${chipStatus.color}; width: ${progress}%;"></div>
                         </div>
                     </div>
                     
-                    <div style="color: #f5f5f5; font-size: 12px; margin: 2px 0;">🕐 Última atividade: ${stats.lastActivity ? new Date(stats.lastActivity).toLocaleString() : 'Nunca'}</div>
+                    <div class="connected-footer">🕐 Última atividade: ${stats.lastActivity ? new Date(stats.lastActivity).toLocaleString() : 'Nunca'}</div>
                 </div>
             `;
             
@@ -4431,22 +4132,22 @@ function showTab(tabName) {
 
         function createAddNumbersModal() {
             const modal = `
-                <div id="warmup-add-numbers-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center;">
-                    <div style="background: #1a1a1a; padding: 20px; border-radius: 8px; width: 400px; max-width: 90%;">
-                        <div style="color: #fff; font-weight: bold; margin-bottom: 16px; text-align: center;">📱 Adicionar Números para Aquecimento</div>
+                <div id="warmup-add-numbers-modal" class="warmup-modal-overlay">
+                    <div class="warmup-modal-card">
+                        <div class="warmup-modal-title">📱 Adicionar Números para Aquecimento</div>
                         
-                        <div style="margin-bottom: 16px;">
-                            <label style="color: #ccc; font-size: 12px; display: block; margin-bottom: 8px;">Digite os números (um por linha):</label>
-                            <textarea id="warmup_numbers_input" rows="8" style="width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; resize: vertical; font-family: monospace; font-size: 12px;" placeholder="Digite os números aqui (um por linha):&#10;+5511999999999&#10;+5511888888888&#10;11999999999&#10;11888888888&#10;&#10;Você pode colar uma lista inteira de números!"></textarea>
-                            <div style="color: #888; font-size: 10px; margin-top: 4px;">💡 Dica: Você pode colar uma lista inteira de números de uma vez!</div>
+                        <div class="warmup-modal-field">
+                            <label class="warmup-modal-label" for="warmup_numbers_input">Digite os números (um por linha):</label>
+                            <textarea id="warmup_numbers_input" class="warmup-modal-textarea" rows="8" placeholder="Digite os números aqui (um por linha):&#10;+5511999999999&#10;+5511888888888&#10;11999999999&#10;11888888888&#10;&#10;Você pode colar uma lista inteira de números!"></textarea>
+                            <div class="warmup-modal-hint">💡 Dica: Você pode colar uma lista inteira de números de uma vez!</div>
                         </div>
                         
-                        <div style="display: flex; gap: 8px; justify-content: center;">
-                            <button id="warmup-add-numbers-confirm" style="background: #1B5E20; color: #ffffff; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: 700;">
-                                ✅ Adicionar
+                        <div class="warmup-modal-actions">
+                            <button id="warmup-add-numbers-confirm" class="warmup-modal-btn primary" type="button">
+                                Adicionar
                             </button>
-                            <button id="warmup-add-numbers-cancel" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
-                                ❌ Cancelar
+                            <button id="warmup-add-numbers-cancel" class="warmup-modal-btn secondary" type="button">
+                                Cancelar
                             </button>
                         </div>
                     </div>
@@ -4515,18 +4216,24 @@ function showTab(tabName) {
         // Função para mostrar modal de upload Excel
         function showUploadExcelModal() {
             const modal = `
-                <div id="warmup-upload-excel-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center;">
-                    <div style="background: #1a1a1a; padding: 20px; border-radius: 8px; width: 400px; max-width: 90%;">
-                        <div style="color: #fff; font-weight: bold; margin-bottom: 16px; text-align: center;">📊 Upload Excel para Aquecimento</div>
+                <div id="warmup-upload-excel-modal" class="warmup-modal-overlay">
+                    <div class="warmup-modal-card">
+                        <div class="warmup-modal-title">📊 Upload Excel para Aquecimento</div>
                         
-                        <div style="margin-bottom: 16px;">
-                            <label style="color: #ccc; font-size: 12px; display: block; margin-bottom: 8px;">Selecione o arquivo Excel/CSV:</label>
-                            <input type="file" id="warmup-excel-file" accept=".xlsx,.xls,.csv" style="width: 100%; padding: 8px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <div class="warmup-modal-field">
+                            <label class="warmup-modal-label" for="warmup-excel-file">Selecione o arquivo Excel/CSV:</label>
+                            <div class="warmup-file-picker">
+                                <input type="file" id="warmup-excel-file" class="warmup-modal-file" accept=".xlsx,.xls,.csv">
+                                <div class="warmup-file-picker-ui">
+                                    <span class="warmup-file-picker-btn">Escolher arquivo</span>
+                                    <span class="warmup-file-picker-name" id="warmup-excel-file-name">Nenhum arquivo escolhido</span>
+                                </div>
+                            </div>
                         </div>
                         
-                        <div style="margin-bottom: 16px;">
-                            <label style="color: #ccc; font-size: 12px; display: block; margin-bottom: 8px;">Coluna com os números:</label>
-                            <select id="warmup-excel-column" style="width: 100%; padding: 8px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <div class="warmup-modal-field">
+                            <label class="warmup-modal-label" for="warmup-excel-column">Coluna com os números:</label>
+                            <select id="warmup-excel-column" class="warmup-modal-select">
                                 <option value="telefone">Telefone</option>
                                 <option value="numero">Número</option>
                                 <option value="phone">Phone</option>
@@ -4534,12 +4241,12 @@ function showTab(tabName) {
                             </select>
                         </div>
                         
-                        <div style="display: flex; gap: 8px; justify-content: center;">
-                            <button id="warmup-upload-excel-confirm" style="background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
-                                📊 Upload
+                        <div class="warmup-modal-actions">
+                            <button id="warmup-upload-excel-confirm" class="warmup-modal-btn primary" type="button">
+                                Upload
                             </button>
-                            <button id="warmup-upload-excel-cancel" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
-                                ❌ Cancelar
+                            <button id="warmup-upload-excel-cancel" class="warmup-modal-btn secondary" type="button">
+                                Cancelar
                             </button>
                         </div>
                     </div>
@@ -4547,6 +4254,11 @@ function showTab(tabName) {
             `;
             
             $('body').append(modal);
+
+            $('#warmup-excel-file').on('change', function() {
+                const file = this.files && this.files[0];
+                $('#warmup-excel-file-name').text(file ? file.name : 'Nenhum arquivo escolhido');
+            });
             
             // Listeners
             $('#warmup-upload-excel-confirm').on('click', function() {

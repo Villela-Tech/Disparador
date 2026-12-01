@@ -1730,7 +1730,11 @@ span[data-icon="new-chat-outline"] {
 }
 
 img[src*="prime_"] {
-    filter: hue-rotate(310deg) !important;
+    filter: none;
+}
+
+img[src*="prime_dropdown_icon"] {
+    filter: brightness(0) saturate(100%) invert(22%) sepia(60%) saturate(1800%) hue-rotate(186deg) brightness(92%) contrast(95%) !important;
 }
 
 .tooltip_main_container{

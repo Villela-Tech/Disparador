@@ -157,6 +157,8 @@
                     </div>
                 </div>
             </div>
+
+            <div id="activation-status-slot" class="header-status-slot"></div>
         </div>
 
         <!-- Linha separadora entre cabeçalho e conteúdo -->
@@ -751,13 +753,13 @@
                         </div>                                 
                     </div>
     
-                    <div class="text_title_1" style= "margin-left: 0px;padding-top: 8px;padding-bottom: 4px; text-align: end;">
-                        <span style="color: #707274;font-size: 12px;font-weight: 500;">
-                            <span style="font-weight: bold;margin-right: 12px;">*text*</span>
-                            <span style="font-style: italic;margin-right: 12px;">_text_</span>
-                            <span style="text-decoration: line-through;margin-right: 12px;">~text~</span>
-                            <span style="font-family: 'Courier New', Courier, monospace; background-color: #f3f3f3; padding: 2px 4px; border-radius: 4px; margin-right: 14px; cursor: pointer;"">`text`</span>
-                            <a href="https://getemoji.com/" tabindex="-1" target="_blank" style="color: #707274;">EMOJIS</a>
+                    <div class="message-format-bar text_title_1">
+                        <span class="message-format-hints">
+                            <span class="format-chip format-bold">*text*</span>
+                            <span class="format-chip format-italic">_text_</span>
+                            <span class="format-chip format-strike">~text~</span>
+                            <span class="format-chip format-code">`text`</span>
+                            <a class="format-chip format-emoji" href="https://getemoji.com/" tabindex="-1" target="_blank">EMOJIS</a>
                         </span>
                     </div>
     
@@ -1021,7 +1023,7 @@
                 </div>
             </div>
 
-            <div style="border: 1px solid #C4C4C4;width: 100%;"></div>
+            <div class="popup-bottom-divider"></div>
 
             <div class="links_div">
                 <div class="row">
@@ -1030,10 +1032,6 @@
                         <select name="language-select" id="language-selector" class="shimmer">
                         </select>
                     </div>
-                    <!-- <div id="how_to_use" class="CtaBtn" style="color: #259C46; font-weight: bold; cursor: pointer; padding: 4px; margin-top: -4px;">
-                        <button style="border: 1px solid #259C46; color: #259C46; cursor: pointer; padding: 0px 4px; margin-left: 4px; border-radius: 50%; background: white; font-size: 11px; margin-right: 1px;">?</button>
-                        <span style="font-size: 12px;" data-translate-text>How to Use Pro Sender</span>
-                    </div> -->
                 </div>
             </div>
             </div>
@@ -1042,20 +1040,17 @@
             <!-- RODAPÉ DA EXTENSÃO -->
             <!-- ======================================== -->
             <div class="footer_div">
-                <!-- Link para o site oficial -->
-                <p style="font-size: 13.5px; font-weight: 600; text-align: center; margin: 0px;">
+                <p class="footer_promo">
                     <span data-translate-text>To learn more about the product, visit</span>
-                    <a class="CtaBtn" target="_blank" href="https://www.Sender.com/" style="text-decoration: none; color:#000000;">Sender</a>
+                    <a class="CtaBtn footer_promo_link" target="_blank" href="https://www.Sender.com/">Sender</a>
                 </p>
                 
-                <!-- Links úteis e informações -->
                 <div class="footer_links">
-                    <!-- Link para solicitar novas funcionalidades -->
                     <a class="CtaBtn link" href="https://forms.gle/9Tb9sZ5uR5WbPk7L8" target="_blank">Request a feature</a>
-                    <!-- Link para reportar bugs -->
+                    <span class="footer_dot" aria-hidden="true">·</span>
                     <a class="CtaBtn link" href="https://forms.gle/RA8dWHyJQ1VFfCGX9" target="_blank">Report a bug</a>
-                    <!-- Exibição da versão atual -->
-                    <p style="font-weight: bold;">version <span id="extension-version"></span></p>
+                    <span class="footer_dot" aria-hidden="true">·</span>
+                    <p class="footer_version">version <span id="extension-version"></span></p>
                 </div>
             </div>
         <div>
