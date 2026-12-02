@@ -1019,126 +1019,59 @@ function showActivationDetails(activationData, days) {
 // Função que cria o modal com detalhes da ativação
 function createActivationDetailsModal() {
     const detailsModalHtml = `
-        <div id="activation-details-modal" class="activation-details-modal" style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 10003;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        ">
-            <div class="activation-details-content" style="
-                background: white;
-                padding: 30px;
-                border-radius: 15px;
-                text-align: center;
-                max-width: 600px;
-                width: 90%;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            ">
-                <div style="font-size: 48px; margin-bottom: 20px;">✅</div>
-                <h2 style="color: #25D366; margin-bottom: 20px; font-size: 24px;">Ativação Concluída!</h2>
-                
-                <div style="
-                    background: #f8f9fa;
-                    padding: 20px;
-                    border-radius: 10px;
-                    margin-bottom: 20px;
-                    text-align: left;
-                ">
-                    <h3 style="color: #333; margin-bottom: 15px; font-size: 18px;">📋 Detalhes da Licença:</h3>
-                    
-                    <div style="margin-bottom: 10px;">
-                        <strong>🔑 Chave:</strong> <span id="activation-key" style="font-family: monospace; background: #e9ecef; padding: 2px 6px; border-radius: 3px;"></span>
-                    </div>
-                    
-                    <div style="margin-bottom: 10px;">
-                        <strong>📅 Data de Ativação:</strong> <span id="activation-date"></span>
-                    </div>
-                    
-                    <div style="margin-bottom: 10px;">
-                        <strong>⏰ Data de Expiração:</strong> <span id="expiration-date"></span>
-                    </div>
-                    
-                    <div style="margin-bottom: 10px;">
-                        <strong>📊 Duração Total:</strong> <span id="days-remaining"></span> dias
-                    </div>
-                    
-                    <div style="margin-bottom: 10px;">
-                        <strong>⏳ Dias Restantes:</strong> <span id="days-left" style="color: #25D366; font-weight: bold;"></span> dias
-                    </div>
+        <div id="activation-details-modal" class="app-modal-overlay activation-details-modal">
+            <div class="app-modal-card activation-success-card">
+                <div class="activation-success-badge" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 6.5 9.5 17 4 11.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </div>
-                
-                <div style="
-                    background: #d4edda;
-                    padding: 15px;
-                    border-radius: 10px;
-                    margin-bottom: 20px;
-                    border: 1px solid #c3e6cb;
-                ">
-                    <p style="color: #155724; margin: 0; font-size: 14px;">
-                        <strong>🎉 Parabéns!</strong> Sua extensão está ativa e todas as funcionalidades foram liberadas.
-                    </p>
-                </div>
-                
-                <div style="
-                    background: #f8f9fa;
-                    padding: 15px;
-                    border-radius: 10px;
-                    margin-bottom: 20px;
-                    border-left: 4px solid #25D366;
-                ">
-                    <div style="font-size: 16px; font-weight: bold; color: #25D366; margin-bottom: 5px;">
-                        💰 Valor da Licença: R$ 14,90
+                <h2 class="activation-success-title">Ativação Concluída!</h2>
+
+                <section class="activation-success-panel">
+                    <h3 class="activation-success-panel-title">Detalhes da Licença</h3>
+                    <div class="activation-success-row">
+                        <span class="activation-success-label">Chave</span>
+                        <code id="activation-key" class="activation-success-key"></code>
                     </div>
-                    <div style="font-size: 12px; color: #666;">
-                        Acesso completo a todas as funcionalidades por 30 dias
+                    <div class="activation-success-row">
+                        <span class="activation-success-label">Data de Ativação</span>
+                        <span id="activation-date" class="activation-success-value"></span>
                     </div>
+                    <div class="activation-success-row">
+                        <span class="activation-success-label">Data de Expiração</span>
+                        <span id="expiration-date" class="activation-success-value"></span>
+                    </div>
+                    <div class="activation-success-row">
+                        <span class="activation-success-label">Duração Total</span>
+                        <span class="activation-success-value"><span id="days-remaining"></span> dias</span>
+                    </div>
+                    <div class="activation-success-row">
+                        <span class="activation-success-label">Dias Restantes</span>
+                        <span class="activation-success-value accent"><span id="days-left"></span> dias</span>
+                    </div>
+                </section>
+
+                <div class="activation-success-banner">
+                    <strong>Parabéns!</strong> Sua extensão está ativa e todas as funcionalidades foram liberadas.
                 </div>
-                
-                <div style="margin-bottom: 20px;">
-                    <button id="close-details-modal" style="
-                        background: #25D366;
-                        color: white;
-                        border: none;
-                        padding: 12px 25px;
-                        border-radius: 8px;
-                        font-size: 14px;
-                        cursor: pointer;
-                        font-weight: bold;
-                        transition: background-color 0.3s;
-                    ">
-                        ✅ Entendi
-                    </button>
+
+                <div class="activation-success-price">
+                    <div class="activation-success-price-value">Valor da Licença: R$ 14,90</div>
+                    <div class="activation-success-price-note">Acesso completo a todas as funcionalidades por 30 dias</div>
                 </div>
-                
-                <p style="font-size: 12px; color: #666; margin: 0;">
-                    <strong>💡 Dica:</strong> Sua licença será verificada automaticamente a cada 5 minutos
-                </p>
+
+                <button id="close-details-modal" class="app-modal-btn primary" type="button">Entendi</button>
+                <p class="app-modal-footnote">Sua licença será verificada automaticamente a cada 5 minutos.</p>
             </div>
         </div>
     `;
-    
+
     $('body').append(detailsModalHtml);
-    
-    // Event listeners
-    $('#close-details-modal').click(function() {
+
+    $('#close-details-modal').on('click', function() {
         $('#activation-details-modal').hide();
     });
-    
-    // Adicionar eventos hover para o botão
-    $('#close-details-modal').hover(
-        function() {
-            $(this).css('background-color', '#1ea952');
-        },
-        function() {
-            $(this).css('background-color', '#25D366');
-        }
-    );
 }
 
 
@@ -3057,9 +2990,9 @@ function showTab(tabName) {
             });
             
             // Listener para aba Aquecimento de Chip
+            // showTab('warmup') já inicializa a interface uma vez
             $('#select_warmup_container').on('click', function() {
                 showTab('warmup');
-                initializeWarmupInterface();
             });
             
             // Listener para aba Features
@@ -3362,37 +3295,34 @@ function showTab(tabName) {
 
         // Função para configurar os listeners do sistema de aquecimento
         function setupWarmupListeners() {
-            // Botão de conectar/desconectar
-            $('#warmup_toggle_btn').on('click', function() {
+            // .off antes de .on evita listeners duplicados quando a aba é reaberta.
+            // Listeners duplicados criavam vários overlays com o mesmo id; o clique
+            // ia para o modal de baixo e o de cima continuava cobrindo as abas.
+
+            $('#warmup_toggle_btn').off('click.warmup').on('click.warmup', function() {
                 toggleWarmupConnection();
             });
-            
-            // Botão para adicionar números
-            $('#warmup_add_numbers_btn').on('click', function() {
+
+            $('#warmup_add_numbers_btn').off('click.warmup').on('click.warmup', function() {
                 showAddNumbersModal();
             });
-            
-            // Botão para upload Excel
-            $('#warmup_upload_excel_btn').on('click', function() {
+
+            $('#warmup_upload_excel_btn').off('click.warmup').on('click.warmup', function() {
                 showUploadExcelModal();
             });
-            
-            // Seleção de tipo de conversa
-            $('.conversation-type-btn').on('click', function() {
+
+            $('.conversation-type-btn').off('click.warmup').on('click.warmup', function() {
                 const conversationType = $(this).data('type');
                 selectConversationType(conversationType);
             });
-            
-            // Mudança no intervalo
-            $('#warmup_interval').on('change', function() {
+
+            $('#warmup_interval').off('change.warmup').on('change.warmup', function() {
                 saveWarmupSettings();
             });
-            
-            // Mudança na duração
-            $('#warmup_duration').on('change', function() {
+
+            $('#warmup_duration').off('change.warmup').on('change.warmup', function() {
                 saveWarmupSettings();
             });
-            
         }
 
         // Função para alternar conexão do aquecimento
@@ -4121,17 +4051,20 @@ function showTab(tabName) {
 
         // Função para mostrar modal de adicionar números
         function showAddNumbersModal() {
-            // Limpar completamente qualquer modal anterior
             clearAddNumbersModal();
-            
-            // Aguardar um pouco para garantir que o modal anterior foi removido
-            setTimeout(() => {
+            if (showAddNumbersModal._timer) {
+                clearTimeout(showAddNumbersModal._timer);
+            }
+            showAddNumbersModal._timer = setTimeout(() => {
+                showAddNumbersModal._timer = null;
                 createAddNumbersModal();
-            }, 100);
+            }, 0);
         }
 
         function createAddNumbersModal() {
-            const modal = `
+            clearAddNumbersModal();
+
+            const $modal = $(`
                 <div id="warmup-add-numbers-modal" class="warmup-modal-overlay">
                     <div class="warmup-modal-card">
                         <div class="warmup-modal-title">📱 Adicionar Números para Aquecimento</div>
@@ -4152,26 +4085,28 @@ function showTab(tabName) {
                         </div>
                     </div>
                 </div>
-            `;
-            
-            $('body').append(modal);
-            
-            // Listeners
-            $('#warmup-add-numbers-confirm').on('click', function() {
+            `);
+
+            $('body').append($modal);
+
+            // Liga os botões neste elemento, não via seletor de id global.
+            // Com ids duplicados o jQuery só enxerga o primeiro modal, que fica atrás.
+            $modal.find('#warmup-add-numbers-confirm').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
                 console.log("🔘 Botão Adicionar clicado");
-                const numbersText = $('#warmup_numbers_input').val() || '';
+                const numbersText = $modal.find('#warmup_numbers_input').val() || '';
                 console.log("📝 Texto digitado:", numbersText);
-                
+
                 const numbers = numbersText.split('\n')
                     .filter(n => n.trim())
                     .map(n => n.trim().replace(/\D/g, ''))
                     .filter(n => n.length >= 10);
                 console.log("📱 Números processados:", numbers);
-                
+
                 if (numbers.length > 0) {
                     console.log("✅ Adicionando números:", numbers);
                     addWarmupNumbers(numbers);
-                    // Usar função de limpeza completa
                     clearAddNumbersModal();
                     console.log("✅ Modal fechado completamente");
                 } else {
@@ -4179,43 +4114,32 @@ function showTab(tabName) {
                     alert('Por favor, digite pelo menos um número!');
                 }
             });
-            
-            $('#warmup-add-numbers-cancel').on('click', function() {
+
+            $modal.find('#warmup-add-numbers-cancel').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
                 console.log("🔘 Botão Cancelar clicado");
-                // Usar função de limpeza completa
                 clearAddNumbersModal();
                 console.log("✅ Modal cancelado e fechado completamente");
             });
-            
-            // Listener para detectar paste no textarea
-            $('#warmup_numbers_input').on('paste', function(e) {
-                console.log("📋 Paste detectado no textarea");
-                setTimeout(() => {
-                    const text = $(this).val();
-                    console.log("📋 Texto colado:", text);
-                }, 100);
-            });
-            
-            // Focar no textarea automaticamente
+
             setTimeout(() => {
-                $('#warmup_numbers_input').focus();
+                $modal.find('#warmup_numbers_input').trigger('focus');
                 console.log("✅ Modal de adicionar números criado e focado");
-            }, 100);
+            }, 0);
         }
 
-        // Função para limpar completamente o modal
+        // Remove todos os overlays, inclusive cópias com o mesmo id
         function clearAddNumbersModal() {
             console.log("🧹 Limpando modal de adicionar números");
-            $('#warmup-add-numbers-modal').remove();
-            // Limpar qualquer listener que possa ter ficado
-            $('#warmup_numbers_input').off();
-            $('#warmup-add-numbers-confirm').off();
-            $('#warmup-add-numbers-cancel').off();
+            $('[id="warmup-add-numbers-modal"]').remove();
         }
 
         // Função para mostrar modal de upload Excel
         function showUploadExcelModal() {
-            const modal = `
+            $('[id="warmup-upload-excel-modal"]').remove();
+
+            const $modal = $(`
                 <div id="warmup-upload-excel-modal" class="warmup-modal-overlay">
                     <div class="warmup-modal-card">
                         <div class="warmup-modal-title">📊 Upload Excel para Aquecimento</div>
@@ -4251,30 +4175,34 @@ function showTab(tabName) {
                         </div>
                     </div>
                 </div>
-            `;
-            
-            $('body').append(modal);
+            `);
 
-            $('#warmup-excel-file').on('change', function() {
+            $('body').append($modal);
+
+            $modal.find('#warmup-excel-file').on('change', function() {
                 const file = this.files && this.files[0];
-                $('#warmup-excel-file-name').text(file ? file.name : 'Nenhum arquivo escolhido');
+                $modal.find('#warmup-excel-file-name').text(file ? file.name : 'Nenhum arquivo escolhido');
             });
-            
-            // Listeners
-            $('#warmup-upload-excel-confirm').on('click', function() {
-                const file = $('#warmup-excel-file')[0].files[0];
-                const column = $('#warmup-excel-column').val();
-                
+
+            $modal.find('#warmup-upload-excel-confirm').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const fileInput = $modal.find('#warmup-excel-file')[0];
+                const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+                const column = $modal.find('#warmup-excel-column').val();
+
                 if (file) {
                     processWarmupExcelFile(file, column);
-                    $('#warmup-upload-excel-modal').remove();
+                    $('[id="warmup-upload-excel-modal"]').remove();
                 } else {
                     alert('Por favor, selecione um arquivo!');
                 }
             });
-            
-            $('#warmup-upload-excel-cancel').on('click', function() {
-                $('#warmup-upload-excel-modal').remove();
+
+            $modal.find('#warmup-upload-excel-cancel').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $('[id="warmup-upload-excel-modal"]').remove();
             });
         }
 

@@ -105,6 +105,10 @@ const initStoreOld = function () {
                 const e = (e) => window.require(e);
                 const i = (e) => window.importDefault(e);
 
+                let opaqueModule = null;
+                let prepModule = null;
+                try { opaqueModule = e("WAWebMediaOpaqueData"); } catch (err) {}
+                try { prepModule = e("WAWebPrepRawMedia"); } catch (err) {}
                 window.Store = {
                     Chat: e("WAWebChatCollection")?.ChatCollection,
                     Contact: e("WAWebContactCollection")?.ContactCollection,
@@ -117,8 +121,9 @@ const initStoreOld = function () {
                     UserConstructor: i("WAWebWid"),
                     EnumTypes: e("WAWebWamEnumMediaPickerOriginType"),
                     MediaPrep: e("WAWebMediaPrep"),
+                    PrepRawMedia: prepModule?.prepRawMedia || prepModule?.default?.prepRawMedia || prepModule,
                     MsgType: e("WAWebMsgType")?.MSG_TYPE,
-                    OpaqueData: typeof window.importNamespace === 'function' ? window.importNamespace("WAWebMediaOpaqueData") : null,
+                    OpaqueData: opaqueModule?.createFromData ? opaqueModule : (opaqueModule?.default || null),
                 };
 
                 if (window.Store) {
@@ -139,6 +144,10 @@ const initStoreOld = function () {
                 window.Store.EnumTypes = mR.findModule("MEDIA_PICKER_ORIGIN_TYPE")[0];
                 window.Store.MenuClasses = mR.findModule(e => e?.default?.menu && e?.default?.item ? e.default : null)[0]?.default;
                 window.Store.MediaPrep = mR.findModule(e => e?.MediaPrep || e?.default?.MediaPrep)[0]?.MediaPrep || mR.findModule(e => e?.default?.prototype?.waitForPrep)[0]?.default;
+                const prepModule = mR.findModule(e => typeof e?.prepRawMedia === "function" || typeof e?.default?.prepRawMedia === "function")[0];
+                window.Store.PrepRawMedia = prepModule?.prepRawMedia || prepModule?.default?.prepRawMedia || null;
+                const opaqueModule = mR.findModule(e => typeof e?.createFromData === "function" || typeof e?.default?.createFromData === "function")[0];
+                window.Store.OpaqueData = typeof opaqueModule?.createFromData === "function" ? opaqueModule : (opaqueModule?.default || null);
                 window.Store.MsgType = mR.findModule(e => e?.MSG_TYPE || e?.IMAGE)[0]?.MSG_TYPE || mR.findModule(e => e?.default?.IMAGE)[0]?.default;
 
                 if (window.Store) {
@@ -244,157 +253,520 @@ const initStoreNew = function () {
     });
 }
 
+// O require do WhatsApp aceita o nome do módulo (WAWebPrepRawMedia).
+// O `require` solto deste arquivo não é o do WhatsApp.
+function getWaRequire() {
+    if (typeof window.__senderWaRequire === "function" && window.__senderWaRequire.m) {
+        return window.__senderWaRequire;
+    }
+
+    const chunk = window.webpackChunkwhatsapp_web_client || window.webpackChunkbuild;
+    if (chunk && typeof chunk.push === "function") {
+        try {
+            chunk.push([["senderReq_" + Date.now()], {}, function (req) {
+                if (req && req.m) window.__senderWaRequire = req;
+            }]);
+        } catch (e) {}
+    }
+
+    if (typeof window.__senderWaRequire === "function") return window.__senderWaRequire;
+    if (typeof window.require === "function") return window.require;
+    return null;
+}
+
+function loadWaModule(name) {
+    if (typeof window.require === "function") {
+        try {
+            const named = window.require(name);
+            if (named) return named;
+        } catch (e) {}
+    }
+
+    const req = getWaRequire();
+    if (!req) return null;
+
+    try {
+        const direct = req(name);
+        if (direct) return direct;
+    } catch (e) {}
+
+    try {
+        const debug = req("__debug");
+        const entry = debug && debug.modulesMap ? debug.modulesMap[name] : null;
+        if (!entry) return null;
+        if (typeof entry === "function" || (entry && (entry.prepRawMedia || entry.createFromData || entry.default))) {
+            return entry;
+        }
+        const moduleId = entry.moduleId != null ? entry.moduleId : entry.id;
+        if (moduleId != null) return req(moduleId);
+    } catch (e) {}
+
+    return null;
+}
+
+function findWaExport(test) {
+    if (window.__senderModuleScan) {
+        return window.__senderModuleScan.find(item => item && test(item)) || null;
+    }
+
+    const req = getWaRequire();
+    if (!req || !req.m) return null;
+
+    const found = [];
+    Object.keys(req.m).forEach(function (id) {
+        let mod = null;
+        try { mod = req(id); } catch (e) { return; }
+        if (!mod) return;
+        if (typeof mod.prepRawMedia === "function" || typeof mod.createFromData === "function" || typeof mod.default?.createFromData === "function" || typeof mod.default?.prepRawMedia === "function") {
+            found.push(mod);
+        }
+    });
+    if (found.length) window.__senderModuleScan = found;
+    return found.find(item => test(item)) || null;
+}
+
+function findPrepRawMedia() {
+    if (typeof window.__senderPrepRawMedia === "function") return window.__senderPrepRawMedia;
+    if (typeof window.Store?.PrepRawMedia === "function") {
+        window.__senderPrepRawMedia = window.Store.PrepRawMedia;
+        return window.__senderPrepRawMedia;
+    }
+
+    const named = loadWaModule("WAWebPrepRawMedia");
+    const namedFn = named?.prepRawMedia || named?.default?.prepRawMedia;
+    if (typeof namedFn === "function") {
+        window.__senderPrepRawMedia = namedFn.bind(named?.prepRawMedia ? named : named.default);
+        return window.__senderPrepRawMedia;
+    }
+
+    const scanned = findWaExport(mod => typeof mod.prepRawMedia === "function" || typeof mod.default?.prepRawMedia === "function");
+    const scannedFn = scanned?.prepRawMedia || scanned?.default?.prepRawMedia;
+    if (typeof scannedFn === "function") {
+        window.__senderPrepRawMedia = scannedFn.bind(scanned.prepRawMedia ? scanned : scanned.default);
+        return window.__senderPrepRawMedia;
+    }
+
+    return null;
+}
+
+function findOpaqueData() {
+    if (window.__senderOpaqueData && typeof window.__senderOpaqueData.createFromData === "function") {
+        return window.__senderOpaqueData;
+    }
+    if (window.Store?.OpaqueData && typeof window.Store.OpaqueData.createFromData === "function") {
+        window.__senderOpaqueData = window.Store.OpaqueData;
+        return window.__senderOpaqueData;
+    }
+
+    const names = ["WAWebMediaOpaqueData", "WAWebOpaqueData"];
+    for (let i = 0; i < names.length; i++) {
+        const mod = loadWaModule(names[i]);
+        const candidate = typeof mod?.createFromData === "function" ? mod : mod?.default;
+        if (candidate && typeof candidate.createFromData === "function") {
+            window.__senderOpaqueData = candidate;
+            return candidate;
+        }
+    }
+
+    const scanned = findWaExport(mod => typeof mod.createFromData === "function" || typeof mod.default?.createFromData === "function");
+    const candidate = typeof scanned?.createFromData === "function" ? scanned : scanned?.default;
+    if (candidate && typeof candidate.createFromData === "function") {
+        window.__senderOpaqueData = candidate;
+        return candidate;
+    }
+
+    return null;
+}
+
 // Init ProSender Object function
 const initProSender = function () {
     // Initalize ProSender object
     window.ProSender = { lastRead: {} };
 
-    // Send media attachment - Usa MediaPrep (API do WhatsApp Web) como método principal (referência: lpkcglgkpkloheddkmehdapeclclnecm)
+    // Send media attachment. Cada método fica isolado: se a API interna do WhatsApp
+    // mudou, o envio continua pelos próximos caminhos em vez de abortar no primeiro erro.
     window.ProSender.sendAttachment = async function (mediaBlob, chatid, caption, waitTillSend) {
         const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        const errors = [];
 
+        if (!mediaBlob) throw new Error("mediaBlob is required");
+
+        const normalizeChatId = (chatId) => {
+            if (chatId && typeof chatId === 'object' && chatId._serialized) {
+                return chatId._serialized;
+            }
+            let normalized = String(chatId ?? "").trim();
+            if (!normalized) throw new Error("chatid vazio");
+            return /@(?:c\.us|g\.us|lid)$/.test(normalized) ? normalized :
+                   normalized.includes("-") ? normalized.replace(/[^\d-]/g, "") + "@g.us" :
+                   normalized.replace(/\D/g, "") + "@c.us";
+        };
+
+        const normalizedChatId = normalizeChatId(chatid);
+
+        const chatModels = () => {
+            const collection = window.Store?.Chat;
+            if (!collection) return [];
+            if (typeof collection.getModelsArray === "function") return collection.getModelsArray();
+            if (Array.isArray(collection.models)) return collection.models;
+            if (Array.isArray(collection._models)) return collection._models;
+            return [];
+        };
+
+        const phoneDigitsOf = (chat) => {
+            const values = [
+                chat?.id?.user,
+                chat?.id?._serialized,
+                chat?.contact?.phoneNumber?.user,
+                chat?.contact?.phoneNumber?._serialized,
+                chat?.contact?.id?.user,
+                chat?.contact?.userid
+            ];
+            return values.map(value => String(value || "").replace(/\D/g, "")).filter(value => value.length >= 8);
+        };
+
+        const samePhone = (jid, chat) => {
+            const target = String(jid || "").replace(/\D/g, "");
+            if (target.length < 8) return false;
+            const tail = target.slice(-11);
+            return phoneDigitsOf(chat).some(digits => digits.endsWith(tail) || tail.endsWith(digits.slice(-11)));
+        };
+
+        const resolveChatForAttachment = async (jid) => {
+            let chat = window.Store?.Chat?.get?.(jid);
+            const wid = window.Store?.WidFactory?.createWid ? window.Store.WidFactory.createWid(jid) : null;
+            if (!chat && wid && window.Store?.Chat?.get) {
+                try { chat = window.Store.Chat.get(wid); } catch (e) {}
+            }
+            if (!chat && window.Store?.Chat?._find) {
+                try { chat = await window.Store.Chat._find(jid); } catch (e) {}
+                if (!chat && wid) {
+                    try { chat = await window.Store.Chat._find(wid); } catch (e2) {}
+                }
+            }
+            if (!chat && window.Store?.Chat?.find) {
+                try { chat = await window.Store.Chat.find(jid); } catch (e) {}
+                if (!chat && wid) {
+                    try { chat = await window.Store.Chat.find(wid); } catch (e2) {}
+                }
+            }
+            if (chat) return chat;
+
+            // O número @c.us não existe mais no WhatsApp atual: o chat aberto usa @lid.
+            const models = chatModels();
+            chat = models.find(model => samePhone(jid, model)) || null;
+            if (chat) return chat;
+
+            let active = null;
+            try { active = window.Store?.Chat?.getActive?.() || null; } catch (e) {}
+            if (!active) active = models.find(model => model && (model.active || model.isActive)) || null;
+            return active || null;
+        };
+
+        const captionOptions = () => {
+            if (caption && /\S/.test(caption)) {
+                return { caption, isCaptionByUser: true };
+            }
+            return {};
+        };
+
+        const finish = async () => {
+            if (waitTillSend) {
+                const startTime = Date.now();
+                while (Date.now() - startTime < 4000) await sleep(250);
+            }
+            return { is_attachments_sent: "YES", comments: "" };
+        };
+
+        // Método 1: WAWebPrepRawMedia. O WhatsApp tirou prepRawMedia de WAWebMediaPrep.
         try {
-            if (!mediaBlob) throw new Error("mediaBlob is required");
+            const prepRawMedia = findPrepRawMedia();
+            const OpaqueData = findOpaqueData();
+            const chat = await resolveChatForAttachment(normalizedChatId);
+            if (!prepRawMedia) throw new Error("prepRawMedia não encontrado");
+            if (!OpaqueData) throw new Error("OpaqueData não encontrado");
+            if (!chat) throw new Error("Chat não encontrado para " + normalizedChatId);
 
-            // Normalize chat ID
-            const normalizeChatId = (chatId) => {
-                if (chatId && typeof chatId === 'object' && chatId._serialized) {
-                    return chatId._serialized;
-                }
-                let normalized = String(chatId ?? "").trim();
-                if (!normalized) throw new Error("chatid vacío");
-                return /@(?:c\.us|g\.us|lid)$/.test(normalized) ? normalized : 
-                       normalized.includes("-") ? normalized.replace(/[^\d-]/g, "") + "@g.us" : 
-                       normalized.replace(/\D/g, "") + "@c.us";
-            };
-
-            const normalizedChatId = normalizeChatId(chatid);
-
-            // Resolver chat igual ao envio de texto: get → _find → find (e wid quando existir)
-            const resolveChatForAttachment = async (jid) => {
-                let chat = window.Store?.Chat?.get?.(jid);
-                const wid = window.Store?.WidFactory?.createWid ? window.Store.WidFactory.createWid(jid) : null;
-                if (!chat && wid && window.Store?.Chat?.get) {
-                    try { chat = window.Store.Chat.get(wid); } catch (e) {}
-                }
-                if (!chat && window.Store.Chat._find) {
-                    try { chat = await window.Store.Chat._find(jid); } catch (e) {}
-                    if (!chat && wid) {
-                        try { chat = await window.Store.Chat._find(wid); } catch (e2) {}
-                    }
-                }
-                if (!chat && window.Store.Chat.find) {
-                    try { chat = await window.Store.Chat.find(jid); } catch (e) {}
-                    if (!chat && wid) {
-                        try { chat = await window.Store.Chat.find(wid); } catch (e2) {}
-                    }
-                }
-                return chat || null;
-            };
-
-            // Método 1: MediaPrep (API oficial do WhatsApp Web - mais confiável)
-            if (window.Store?.MediaPrep?.MediaPrep && window.Store?.MsgType) {
-                let chat = await resolveChatForAttachment(normalizedChatId);
-                if (!chat) throw new Error("Chat no encontrado: " + normalizedChatId);
-
-                const getMsgType = (file) => {
-                    const mime = (file.type || "").toLowerCase();
-                    if (mime.startsWith("image/")) return window.Store.MsgType.IMAGE;
-                    if (mime.startsWith("video/")) return window.Store.MsgType.VIDEO;
-                    if (mime.startsWith("audio/")) return window.Store.MsgType.AUDIO;
-                    return window.Store.MsgType.DOCUMENT;
-                };
-
-                const msgType = getMsgType(mediaBlob);
-                const mediaData = { mediaBlob, type: msgType, mimetype: mediaBlob.type, size: mediaBlob.size };
-                const mediaPrep = new window.Store.MediaPrep.MediaPrep(msgType, Promise.resolve(mediaData));
-                await mediaPrep.waitForPrep();
-
-                const options = { type: msgType };
-                if (caption && /\S/.test(caption)) {
-                    options.caption = caption;
-                    options.isCaptionByUser = true;
-                }
-
-                try {
-                    await mediaPrep.sendToChat({ chat, options });
-                } catch (e) {
-                    await mediaPrep.sendToChat(chat, options);
-                }
-
-                if (waitTillSend) {
-                    const startTime = Date.now();
-                    const waitForSent = () => {
-                        const lastMsg = document.querySelectorAll(".message-out");
-                        return lastMsg[lastMsg.length - 1] || (Date.now() - startTime > 3000) ? null : setTimeout(waitForSent, 250);
-                    };
-                    await new Promise(r => { const t = waitForSent(); t ? setTimeout(r, 500) : r(); });
-                }
-                return { is_attachments_sent: "YES", comments: "" };
+            const mime = (mediaBlob.type || "application/octet-stream").toLowerCase();
+            const isImage = mime.startsWith("image/");
+            const isVideo = mime.startsWith("video/");
+            const isAudio = mime.startsWith("audio/");
+            const filename = mediaBlob.name || "arquivo";
+            const opaque = await OpaqueData.createFromData(mediaBlob, mime);
+            const prepared = prepRawMedia(opaque, {
+                asDocument: !isImage && !isVideo && !isAudio,
+                isAudio: isAudio,
+                asGif: false,
+                asSticker: false,
+                isPtt: false,
+                filename: filename
+            });
+            if (prepared?.waitForPrep) await prepared.waitForPrep();
+            if (typeof prepared?.sendToChat !== "function") {
+                throw new Error("prepRawMedia não expôs sendToChat");
             }
 
-            // Método 2: Fallback - WPP.chat.sendFileMessage
+            const options = {
+                ...captionOptions(),
+                filename: filename,
+                type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "document",
+                addEvenWhilePreparing: false
+            };
+            if (!options.caption) options.caption = filename;
+
+            try {
+                if (prepared.sendToChat.length <= 1) {
+                    await prepared.sendToChat({ chat, options });
+                } else {
+                    await prepared.sendToChat(chat, options);
+                }
+            } catch (sendError) {
+                if (prepared.sendToChat.length <= 1) {
+                    await prepared.sendToChat(chat, options);
+                } else {
+                    await prepared.sendToChat({ chat, options });
+                }
+            }
+            return await finish();
+        } catch (error) {
+            errors.push(error);
+            console.warn("sendAttachment :: prepRawMedia falhou", error);
+        }
+
+        // Método 2: construtor MediaPrep antigo
+        try {
+            const MediaPrepClass = window.Store?.MediaPrep?.MediaPrep || window.Store?.MediaPrep;
+            const msgTypes = window.Store?.MsgType;
+            const chat = await resolveChatForAttachment(normalizedChatId);
+            if (typeof MediaPrepClass === "function" && msgTypes && chat) {
+                const mime = (mediaBlob.type || "").toLowerCase();
+                const msgType = mime.startsWith("image/") ? msgTypes.IMAGE
+                    : mime.startsWith("video/") ? msgTypes.VIDEO
+                    : mime.startsWith("audio/") ? msgTypes.AUDIO
+                    : msgTypes.DOCUMENT;
+                const mediaPrep = new MediaPrepClass(msgType, Promise.resolve({
+                    mediaBlob,
+                    type: msgType,
+                    mimetype: mediaBlob.type,
+                    size: mediaBlob.size
+                }));
+                if (mediaPrep.waitForPrep) await mediaPrep.waitForPrep();
+                const options = { type: msgType, ...captionOptions() };
+                try {
+                    await mediaPrep.sendToChat(chat, options);
+                } catch (e) {
+                    await mediaPrep.sendToChat({ chat, options });
+                }
+                return await finish();
+            }
+        } catch (error) {
+            errors.push(error);
+            console.warn("sendAttachment :: MediaPrep falhou", error);
+        }
+
+        // Método 3: WPP, quando a página tiver essa biblioteca
+        try {
             if (window.WPP?.chat?.sendFileMessage) {
-                const fileToBase64 = (file) => new Promise((resolve, reject) => {
-                    if (typeof file === 'string') return resolve(file);
+                const base64Data = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
                     reader.onload = () => resolve(reader.result);
                     reader.onerror = reject;
-                    reader.readAsDataURL(file);
+                    reader.readAsDataURL(mediaBlob);
                 });
-                const base64Data = await fileToBase64(mediaBlob);
                 await window.WPP.chat.sendFileMessage(normalizedChatId, base64Data, {
                     createChat: true,
                     filename: mediaBlob?.name || "file",
                     caption: caption && /\S/.test(caption) ? caption : undefined
                 });
-                if (waitTillSend) { const startTime = Date.now(); while (Date.now() - startTime < 5000) await sleep(250); }
-                return { is_attachments_sent: "YES", comments: "" };
+                return await finish();
             }
+        } catch (error) {
+            errors.push(error);
+            console.warn("sendAttachment :: WPP falhou", error);
+        }
 
-            // Método 3: Fallback - MediaCollection (método antigo)
-            let chat = await resolveChatForAttachment(normalizedChatId);
-            if (!chat) throw new Error("Chat no encontrado: " + normalizedChatId);
-
-            const mc = new window.Store.MediaCollection(chat);
-            let processed = false;
-            if (mc.processAttachmentsForChat) {
-                try { await mc.processAttachmentsForChat([{ file: mediaBlob }], undefined, chat); processed = true; } catch (e) {}
-            }
-            if (!processed && mc.processAttachments) {
-                try { await mc.processAttachments([{ file: mediaBlob }, 1], chat, chat); processed = true; } catch (e) {
-                    try { await mc.processAttachments([{ file: mediaBlob }], chat); processed = true; } catch (e2) {
-                        try { await mc.processAttachments([{ file: mediaBlob }]); processed = true; } catch (e3) {}
+        // Método 4: MediaCollection
+        try {
+            const chat = await resolveChatForAttachment(normalizedChatId);
+            if (chat && typeof window.Store?.MediaCollection === "function") {
+                const mc = new window.Store.MediaCollection(chat);
+                let processed = false;
+                if (mc.processAttachmentsForChat) {
+                    try { await mc.processAttachmentsForChat([{ file: mediaBlob }], undefined, chat); processed = true; } catch (e) {}
+                }
+                if (!processed && mc.processAttachments) {
+                    try { await mc.processAttachments([{ file: mediaBlob }], chat); processed = true; } catch (e) {
+                        try { await mc.processAttachments([{ file: mediaBlob }]); processed = true; } catch (e2) {}
+                    }
+                }
+                if (!processed && mc.processFiles) {
+                    try { await mc.processFiles([{ file: mediaBlob }], chat); processed = true; } catch (e) {}
+                }
+                const media = (mc.getValidMedias?.() ?? mc._models ?? mc.models ?? [])[0];
+                if (media) {
+                    const captionObject = captionOptions();
+                    if (typeof media.sendToChat === "function") {
+                        await media.sendToChat(chat, captionObject);
+                        return await finish();
+                    }
+                    if (typeof window.Store?.addAndSendMsgToChat === "function") {
+                        if (typeof media.upload === "function") {
+                            try { await media.upload(); } catch (e) {}
+                        }
+                        await window.Store.addAndSendMsgToChat(chat, media, captionObject);
+                        return await finish();
                     }
                 }
             }
-            if (!processed && mc.processFiles) {
-                try { await mc.processFiles([{ file: mediaBlob }], chat); processed = true; } catch (e) {}
-            }
-            if (!processed) throw new Error("No se pudo procesar el archivo");
-
-            const media = (mc.getValidMedias?.() ?? mc._models ?? mc.models ?? [])[0];
-            if (!media) throw new Error("No media model created");
-            const captionObject = caption && /\S/.test(caption) ? { caption } : {};
-            let sent = false;
-            if (typeof media.sendToChat === 'function') {
-                try { await media.sendToChat(chat, captionObject); sent = true; } catch (e) { if (!/mediaprep/i.test(String(e))) throw e; }
-            }
-            if (!sent && typeof window.Store?.addAndSendMsgToChat === 'function') {
-                if (typeof media.upload === 'function') {
-                    try { await media.upload(); } catch (e) {}
-                }
-                await window.Store.addAndSendMsgToChat(chat, media, captionObject);
-                sent = true;
-            }
-            if (!sent) throw new Error("No hay ruta interna para enviar media en este build");
-            if (waitTillSend) { const startTime = Date.now(); while (Date.now() - startTime < 6000) await sleep(300); }
-            return { is_attachments_sent: "YES", comments: "" };
-
         } catch (error) {
-            console.error("Error in sendAttachment:", error);
-            throw error;
+            errors.push(error);
+            console.warn("sendAttachment :: MediaCollection falhou", error);
         }
+
+        // Método 5: anexa pelo input de arquivo do próprio WhatsApp Web
+        try {
+            await window.ProSender.sendAttachmentThroughDom(mediaBlob, caption);
+            return await finish();
+        } catch (error) {
+            errors.push(error);
+            console.warn("sendAttachment :: DOM falhou", error);
+        }
+
+        const message = errors.map(error => error && (error.message || String(error))).filter(Boolean).join(" | ");
+        const failure = new Error(message || "Não foi possível enviar o anexo");
+        console.error("Error in sendAttachment:", failure);
+        throw failure;
+    };
+
+    window.ProSender.sendAttachmentThroughDom = async function (file, caption) {
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        const mime = (file.type || "").toLowerCase();
+        const menuLabels = mime.startsWith("image/") || mime.startsWith("video/")
+            ? ["Fotos e vídeos", "Fotos e videos", "Photos & videos", "Photos and videos"]
+            : mime.startsWith("audio/")
+                ? ["Áudio", "Audio"]
+                : ["Documento", "Document"];
+
+        const openAttachMenu = () => {
+            const iconNames = ["plus-rounded", "plus", "attach-menu-plus", "clip", "attach"];
+            for (const iconName of iconNames) {
+                const icon = document.querySelector(`#main span[data-icon="${iconName}"], footer span[data-icon="${iconName}"]`);
+                if (!icon) continue;
+                (icon.closest("button") || icon.parentElement).click();
+                return true;
+            }
+            const attachLabels = ["Anexar", "Attach", "Adjuntar"];
+            for (const label of attachLabels) {
+                const button = document.querySelector(`#main button[aria-label="${label}"], button[aria-label="${label}"]`);
+                if (!button) continue;
+                button.click();
+                return true;
+            }
+            return false;
+        };
+
+        const labelMatches = (element, label) => {
+            if (!element) return false;
+            const aria = (element.getAttribute("aria-label") || "").trim();
+            const text = (element.innerText || "").trim();
+            return aria === label || text === label;
+        };
+
+        const allFileInputs = () => {
+            const inputs = [...document.querySelectorAll('input[type="file"]')];
+            document.querySelectorAll("*").forEach(element => {
+                if (!element.shadowRoot) return;
+                inputs.push(...element.shadowRoot.querySelectorAll('input[type="file"]'));
+            });
+            return inputs;
+        };
+
+        const inputFromLabel = () => {
+            const elements = [...document.querySelectorAll("button, div[role='button'], li, span")];
+            for (const label of menuLabels) {
+                const matches = elements.filter(element => labelMatches(element, label));
+                for (const match of matches) {
+                    let node = match;
+                    for (let depth = 0; depth < 5 && node; depth++) {
+                        const hostText = (node.innerText || "").trim();
+                        if (node.querySelector && hostText.length > 0 && hostText.length < 80) {
+                            const input = node.querySelector('input[type="file"]');
+                            if (input) return input;
+                        }
+                        node = node.parentElement;
+                    }
+                }
+            }
+            return null;
+        };
+
+        const inputFromAccept = () => {
+            const inputs = allFileInputs();
+            const acceptOf = (input) => (input.getAttribute("accept") || "").toLowerCase();
+            const wantsImage = mime.startsWith("image/") || mime.startsWith("video/");
+            if (wantsImage) {
+                return inputs.find(input => acceptOf(input).includes("image")) || null;
+            }
+            return inputs.find(input => {
+                const accept = acceptOf(input);
+                const imageOnly = accept.includes("image") && accept !== "*" && accept !== "*/*";
+                if (imageOnly) return false;
+                return accept === "*" || accept === "*/*" || accept === "" || accept.includes("pdf") || accept.includes("application") || !accept.includes("image");
+            }) || null;
+        };
+
+        if (!inputFromLabel() && !inputFromAccept()) {
+            if (!openAttachMenu()) throw new Error("Botão de anexar não encontrado");
+        }
+
+        let input = null;
+        const findDeadline = Date.now() + 3000;
+        while (Date.now() < findDeadline) {
+            input = inputFromLabel() || inputFromAccept();
+            if (input) break;
+            await sleep(150);
+        }
+        if (!input) throw new Error("Campo de arquivo do menu não encontrado");
+
+        const visibleSendButtons = () => [...document.querySelectorAll(
+            'span[data-icon="send"], span[data-icon="wds-ic-send-filled"], span[data-icon="wds-ic-send"], [aria-label="Enviar"], [aria-label="Send"]'
+        )].map(icon => icon.closest("button, div[role='button']") || icon).filter(button => button && button.offsetParent !== null);
+
+        const buttonsBefore = new Set(visibleSendButtons());
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "files")?.set;
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        if (setter) setter.call(input, transfer.files);
+        else input.files = transfer.files;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+
+        let sendButton = null;
+        const deadline = Date.now() + 10000;
+        while (Date.now() < deadline) {
+            const buttons = visibleSendButtons();
+            sendButton = buttons.find(button => !buttonsBefore.has(button)) || null;
+            if (sendButton) break;
+            await sleep(200);
+        }
+        if (!sendButton) {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true }));
+            throw new Error("Pré-visualização do anexo não abriu");
+        }
+
+        if (caption && /\S/.test(caption)) {
+            const captionBox = document.querySelector(
+                'div[contenteditable="true"][data-tab="10"], [data-testid="media-caption-input-container"] div[contenteditable="true"]'
+            );
+            if (captionBox) {
+                captionBox.focus();
+                document.execCommand("insertText", false, caption);
+                await sleep(150);
+            }
+        }
+
+        sendButton.click();
+        await sleep(800);
     };
 
     window.ProSender._isContact = function (obj, isAddressBookContact) {
@@ -678,7 +1050,8 @@ window.addEventListener('ProSender::send-attachments', async function (e) {
                 payload: { chat_id: normalizedChatId, is_attachments_sent: "YES", comments: "" }
             }, "*");
         } else {
-            const sendPromises = attachments.map(async (file, index) => {
+            for (let index = 0; index < attachments.length; index++) {
+                const file = attachments[index];
                 let fileData = file.data;
                 if (typeof fileData === 'string') {
                     try { fileData = fileData.startsWith('"') ? JSON.parse(fileData) : fileData; } catch (e) { /* já é data URL */ }
@@ -686,8 +1059,7 @@ window.addEventListener('ProSender::send-attachments', async function (e) {
                 const fileBlob = await window.ProSender.base64toFile(fileData, file.name || "file");
                 const currCaption = Array.isArray(caption) ? caption[index] : caption;
                 await window.ProSender.sendAttachment(fileBlob, normalizedChatId, currCaption || "", waitTillSend);
-            });
-            await Promise.all(sendPromises);
+            }
             window.postMessage({
                 type: "send_attachments_to_number",
                 payload: { chat_id: normalizedChatId, is_attachments_sent: "YES", comments: "" }
@@ -788,7 +1160,8 @@ window.addEventListener('ProSender::send-attachments-to-group', async function (
                 payload: { group_id: normalizedGroupId, is_attachments_sent: "YES", comments: "" }
             }, "*");
         } else {
-            const sendPromises = attachments.map(async (file, index) => {
+            for (let index = 0; index < attachments.length; index++) {
+                const file = attachments[index];
                 let fileData = file.data;
                 if (typeof fileData === 'string') {
                     try { fileData = fileData.startsWith('"') ? JSON.parse(fileData) : fileData; } catch (e) { /* já é data URL */ }
@@ -796,8 +1169,7 @@ window.addEventListener('ProSender::send-attachments-to-group', async function (
                 const fileBlob = await window.ProSender.base64toFile(fileData, file.name || "file");
                 const currCaption = Array.isArray(caption) ? caption[index] : caption;
                 await window.ProSender.sendAttachment(fileBlob, normalizedGroupId, currCaption || "", waitTillSend);
-            });
-            await Promise.all(sendPromises);
+            }
             window.postMessage({
                 type: "send_attachments_to_group",
                 payload: { group_id: normalizedGroupId, is_attachments_sent: "YES", comments: "" }
