@@ -403,6 +403,8 @@ const initProSender = function () {
         };
 
         const normalizedChatId = normalizeChatId(chatid);
+        const isImageAttachment = (mediaBlob.type || "").toLowerCase().startsWith("image/");
+        if (isImageAttachment) caption = "";
 
         const chatModels = () => {
             const collection = window.Store?.Chat;
@@ -493,14 +495,15 @@ const initProSender = function () {
             const isAudio = mime.startsWith("audio/");
             const filename = mediaBlob.name || "arquivo";
             const opaque = await OpaqueData.createFromData(mediaBlob, mime);
-            const prepared = prepRawMedia(opaque, {
+            const prepOptions = {
                 asDocument: !isImage && !isVideo && !isAudio,
                 isAudio: isAudio,
                 asGif: false,
                 asSticker: false,
-                isPtt: false,
-                filename: filename
-            });
+                isPtt: false
+            };
+            if (!isImage && !isVideo && !isAudio) prepOptions.filename = filename;
+            const prepared = prepRawMedia(opaque, prepOptions);
             if (prepared?.waitForPrep) await prepared.waitForPrep();
             if (typeof prepared?.sendToChat !== "function") {
                 throw new Error("prepRawMedia não expôs sendToChat");
@@ -508,11 +511,12 @@ const initProSender = function () {
 
             const options = {
                 ...captionOptions(),
-                filename: filename,
                 type: isImage ? "image" : isVideo ? "video" : isAudio ? "audio" : "document",
                 addEvenWhilePreparing: false
             };
-            if (!options.caption) options.caption = filename;
+            if (!isImage && !isVideo && !isAudio) {
+                options.filename = filename;
+            }
 
             try {
                 if (prepared.sendToChat.length <= 1) {
@@ -573,11 +577,12 @@ const initProSender = function () {
                     reader.onerror = reject;
                     reader.readAsDataURL(mediaBlob);
                 });
-                await window.WPP.chat.sendFileMessage(normalizedChatId, base64Data, {
+                const fileOptions = {
                     createChat: true,
-                    filename: mediaBlob?.name || "file",
                     caption: caption && /\S/.test(caption) ? caption : undefined
-                });
+                };
+                if (!isImageAttachment) fileOptions.filename = mediaBlob.name || "file";
+                await window.WPP.chat.sendFileMessage(normalizedChatId, base64Data, fileOptions);
                 return await finish();
             }
         } catch (error) {

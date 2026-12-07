@@ -21,6 +21,19 @@ var resolveSendAttachmentsToNumber;
 var activePromises = new Map();
 var resolveSendAttachmentsToGroup;
 
+function isImageAttachment(attachment) {
+    let data = attachment && attachment.data;
+    if (typeof data !== 'string') return false;
+
+    try {
+        data = JSON.parse(data);
+    } catch (e) {
+        // The stored attachment may already be a data URL.
+    }
+
+    return typeof data === 'string' && /^data:image\//i.test(data);
+}
+
 // ========================================
 // CONTROLE DE NÚMEROS INVÁLIDOS
 // ========================================
@@ -109,6 +122,7 @@ async function executeCampaign(numbers, messages, captions, attachments, start_i
     let total_numbers = numbers.length;
     let total_numbers_to_sent = (total_numbers - start_index);
     let not_sent_message_count = 0, not_sent_attachments_count = 0;
+    const imageOnlyCampaign = attachments.length > 0 && attachments.every(isImageAttachment);
     invalid_numbers = [];
 
     for (let i = 0; i < numbers.length; i++) {
@@ -137,7 +151,7 @@ async function executeCampaign(numbers, messages, captions, attachments, start_i
         let curr_number = campaign_type.includes('number') ? numbers[i].replace(/\D/g, '') : '';
         let curr_group_id = campaign_type.includes('group') ? numbers[i] : '';
         let curr_message = (messages.length >= i) ? messages[i] : '';
-        let curr_caption = (captions.length >= i) ? captions[i] : '';
+        let curr_caption = imageOnlyCampaign ? '' : ((captions.length >= i) ? captions[i] : '');
         let curr_delay = (delays.length >= i) ? Math.max(1, delays[i] - 1) * 1000 : 30000;
 
         let sending_to = campaign_type.includes('group') ? groupIdToName[curr_group_id] : curr_number;
