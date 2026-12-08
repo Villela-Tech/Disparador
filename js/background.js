@@ -13,6 +13,7 @@ var DateToday = undefined;
 var getKeys = new Array();
 var getKeysUsed = new Array();
 var date_today = "";
+var trialStartInProgress = false;
 
 // URLs do sistema de chaves
 var KEYS_URL = chrome.runtime.getURL("Keys.json"); // Usar arquivo local para testes
@@ -39,6 +40,15 @@ chrome.runtime.onInstalled.addListener((async function (e) {
     
     // Verifica se há uma aba do WhatsApp Web aberta
     chrome.tabs.query({ url: "*://web.whatsapp.com/*" }, function (tabs) {
+        if (e.reason === "update") {
+            tabs.forEach(function (tab) {
+                if (tab.id !== undefined) {
+                    chrome.tabs.reload(tab.id);
+                }
+            });
+            return;
+        }
+
         if (tabs.length > 0) {
             // Se WhatsApp Web já está aberto, ativa a aba e recarrega
             chrome.tabs.update(tabs[0].id, { active: true }, function () {
@@ -653,62 +663,126 @@ function reloadWhatsAppWeb() {
 // ========================================
 // INÍCIO MANUAL DO TRIAL
 // ========================================
-function startTrialManually() {
-    // Verifica se já usou trial antes
-    chrome.storage.sync.get(['trialUsed', 'trialStartedAt', 'trialExpiresAt'], function(syncData) {
-        if (syncData && syncData.trialUsed === true) {
-            // Já usou trial - não permite novo
-            send_notification('Trial já utilizado', 'Você já usou seu período de teste de 3 dias.');
+function hasUsedTrial(callback) {
+    var localData;
+    var syncData;
+    var completedReads = 0;
+    var readError = null;
+
+    function finishRead(data, storageName) {
+        if (chrome.runtime.lastError) {
+            readError = new Error('Não foi possível consultar o armazenamento ' + storageName + ': ' + chrome.runtime.lastError.message);
+        }
+
+        if (storageName === 'local') {
+            localData = data || {};
+        } else {
+            syncData = data || {};
+        }
+
+        completedReads += 1;
+        if (completedReads === 2) {
+            var statusApp = localData.statusApp;
+            var hasLegacyLocalTrial = statusApp && (
+                statusApp.activation === 'Trial' ||
+                statusApp.trialId ||
+                (typeof statusApp.key === 'string' && statusApp.key.indexOf('TRIAL_') === 0)
+            );
+            var hasStoredTrialMarker = function(data) {
+                return data.trialUsed === true || !!data.trialId || !!data.trialStartedAt || !!data.trialExpiresAt;
+            };
+
+            callback(
+                hasStoredTrialMarker(localData) ||
+                hasStoredTrialMarker(syncData) ||
+                !!hasLegacyLocalTrial,
+                readError
+            );
+        }
+    }
+
+    var trialKeys = ['trialUsed', 'trialId', 'trialStartedAt', 'trialExpiresAt'];
+    chrome.storage.local.get(trialKeys.concat(['statusApp']), function(data) {
+        finishRead(data, 'local');
+    });
+    chrome.storage.sync.get(trialKeys, function(data) {
+        finishRead(data, 'sincronizado');
+    });
+}
+
+function startTrialManually(sendResponse) {
+    if (trialStartInProgress) {
+        sendResponse({success: false});
+        return;
+    }
+
+    trialStartInProgress = true;
+    hasUsedTrial(function(trialUsed, error) {
+        if (error) {
+            trialStartInProgress = false;
+            console.error('❌ Erro ao verificar se o trial já foi utilizado:', error);
+            send_notification('Não foi possível iniciar o teste', 'Tente novamente mais tarde.');
+            sendResponse({success: false});
             return;
         }
-        
-        // Verificação adicional: se há trial ativo no storage local
-        chrome.storage.local.get(['statusApp'], function(localData) {
-            if (localData.statusApp && localData.statusApp.activation === 'Trial') {
-                // Já tem trial ativo - não permite novo
-                send_notification('Trial já ativo', 'Você já possui um trial ativo.');
+
+        if (trialUsed) {
+            trialStartInProgress = false;
+            send_notification('Trial já utilizado', 'Você já usou seu período de teste de 3 dias.');
+            sendResponse({success: false, alreadyUsed: true});
+            return;
+        }
+
+        const today = new Date();
+        const expiration = new Date(today);
+        expiration.setDate(expiration.getDate() + 3);
+        const trialId = 'TRIAL_' + today.getTime() + '_' + Math.random().toString(36).substr(2, 9);
+
+        const registerTrial = {
+            activation: 'Trial',
+            dateActivation: today.toLocaleDateString('pt-BR'),
+            dateValidity: expiration.toLocaleDateString('pt-BR'),
+            key: trialId,
+            trialId: trialId,
+            createdAt: today.toISOString(),
+            userAgent: navigator.userAgent,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        };
+        const trialRecord = {
+            trialUsed: true,
+            trialStartedAt: today.toISOString(),
+            trialExpiresAt: expiration.toISOString(),
+            trialId: trialId,
+            userAgent: navigator.userAgent,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            lastTrialDate: today.toISOString()
+        };
+
+        chrome.storage.sync.set(trialRecord, function() {
+            if (chrome.runtime.lastError) {
+                trialStartInProgress = false;
+                console.error('❌ Erro ao salvar o uso do trial:', chrome.runtime.lastError.message);
+                send_notification('Não foi possível iniciar o teste', 'Tente novamente mais tarde.');
+                sendResponse({success: false});
                 return;
             }
-        
-            // Conceder 3 dias de trial
-            const today = new Date();
-            const expiration = new Date(today);
-            expiration.setDate(expiration.getDate() + 3);
-            
-            // Gerar ID único para o trial (proteção adicional)
-            const trialId = 'TRIAL_' + today.getTime() + '_' + Math.random().toString(36).substr(2, 9);
-            
-            const registerTrial = {
-                activation: 'Trial',
-                dateActivation: today.toLocaleDateString('pt-BR'),
-                dateValidity: expiration.toLocaleDateString('pt-BR'),
-                key: trialId,
-                trialId: trialId,
-                createdAt: today.toISOString(),
-                userAgent: navigator.userAgent,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-            };
-            
-            chrome.storage.local.set({ statusApp: registerTrial }, function() {
-                // Enviar mensagem para mostrar modal de ativação do trial
-                chrome.runtime.sendMessage({ 
+
+            chrome.storage.local.set({trialUsed: true, statusApp: registerTrial}, function() {
+                if (chrome.runtime.lastError) {
+                    trialStartInProgress = false;
+                    console.error('❌ Erro ao salvar o status do trial:', chrome.runtime.lastError.message);
+                    send_notification('Não foi possível iniciar o teste', 'Tente novamente mais tarde.');
+                    sendResponse({success: false});
+                    return;
+                }
+
+                trialStartInProgress = false;
+                chrome.runtime.sendMessage({
                     type: 'show_trial_activation_modal',
                     trialData: registerTrial
                 });
-                
-                // Recarregar WhatsApp Web após ativação
                 reloadWhatsAppWeb();
-            });
-            
-            // Marcar trial como usado com informações adicionais
-            chrome.storage.sync.set({
-                trialUsed: true,
-                trialStartedAt: today.toISOString(),
-                trialExpiresAt: expiration.toISOString(),
-                trialId: trialId,
-                userAgent: navigator.userAgent,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                lastTrialDate: today.toISOString()
+                sendResponse({success: true});
             });
         });
     });
@@ -740,8 +814,8 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     
     if (request.type === 'start_trial') {
         console.log("🧪 Solicitação de trial recebida");
-        startTrialManually();
-        sendResponse({success: true});
+        startTrialManually(sendResponse);
+        return true;
     }
     
 });

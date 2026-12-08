@@ -74,12 +74,16 @@ Contato para aquisicao de licenca: WhatsApp +55 51 9498-1842
 2. Clique em "Usar no Chrome"
 3. Confirme a instalacao
 
+As atualizacoes publicadas na Chrome Web Store sao instaladas pelo Chrome sem reinstalar a extensao. Quando uma atualizacao e aplicada, todas as abas abertas do WhatsApp Web sao recarregadas para ativar a nova versao. O Chrome controla o momento em que verifica e instala atualizacoes.
+
 **Via carregamento manual (para desenvolvedores)**
 
 1. Acesse `chrome://extensions/` no Chrome
 2. Ative o "Modo do desenvolvedor"
 3. Clique em "Carregar sem compactacao"
 4. Selecione a pasta do projeto
+
+Extensoes carregadas manualmente nao recebem atualizacoes da Chrome Web Store; atualize os arquivos e recarregue a extensao em `chrome://extensions/`.
 
 ---
 

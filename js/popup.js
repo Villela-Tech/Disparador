@@ -572,11 +572,33 @@ function showContactModal() {
 // ========================================
 // CRIAÇÃO DO MODAL DE ATIVAÇÃO
 // ========================================
+function checkTrialAlreadyUsed(callback) {
+    const trialKeys = ['trialUsed', 'trialId', 'trialStartedAt', 'trialExpiresAt'];
+    chrome.storage.local.get(trialKeys.concat(['statusApp']), function(localData) {
+        chrome.storage.sync.get(trialKeys, function(syncData) {
+            const statusApp = localData.statusApp;
+            const hasLegacyLocalTrial = statusApp && (
+                statusApp.activation === 'Trial' ||
+                statusApp.trialId ||
+                (typeof statusApp.key === 'string' && statusApp.key.indexOf('TRIAL_') === 0)
+            );
+            const hasStoredTrialMarker = function(data) {
+                return data.trialUsed === true || !!data.trialId || !!data.trialStartedAt || !!data.trialExpiresAt;
+            };
+
+            callback(
+                hasStoredTrialMarker(localData) ||
+                hasStoredTrialMarker(syncData) ||
+                !!hasLegacyLocalTrial
+            );
+        });
+    });
+}
+
 // Função que cria o modal de ativação
 function createActivationModal() {
     // Verificar se trial já foi usado para esconder o botão
-    chrome.storage.sync.get(['trialUsed'], function(syncData) {
-        const trialUsed = syncData && syncData.trialUsed === true;
+    checkTrialAlreadyUsed(function(trialUsed) {
         
         const modalHtml = `
         <div id="activation-modal" class="activation-modal app-modal-overlay">
@@ -618,8 +640,8 @@ function createActivationModal() {
     // Event listeners para o modal
     $('#start-trial').click(function() {
         // Verificar se já usou trial
-        chrome.storage.sync.get(['trialUsed'], function(syncData) {
-            if (syncData && syncData.trialUsed === true) {
+        checkTrialAlreadyUsed(function(trialUsed) {
+            if (trialUsed) {
                 alert('Você já usou seu período de teste de 3 dias.');
                 return;
             }
@@ -631,6 +653,10 @@ function createActivationModal() {
             chrome.runtime.sendMessage({type: 'start_trial'}, function(response) {
                 if (response && response.success) {
                     console.log("🧪 Trial iniciado com sucesso");
+                } else if (response && response.alreadyUsed) {
+                    alert('Você já usou seu período de teste de 3 dias.');
+                } else if (!response || !response.success) {
+                    alert('Não foi possível iniciar o teste grátis. Tente novamente mais tarde.');
                 }
             });
         });
